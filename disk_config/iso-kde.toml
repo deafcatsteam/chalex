@@ -1,7 +1,8 @@
 [customizations.installer.kickstart]
 contents = """
 %post
-bootc switch --mutate-in-place --transport registry ghcr.io/ublue-os/image-template:latest
+# Après installation, bascule sur notre image (et non celle du template).
+bootc switch --mutate-in-place --transport registry ghcr.io/deafcatsteam/chalex:latest
 %end
 """
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# Point d'entrée du build HTMC Prime OS.
+# Point d'entrée du build Chalex.
 # Exécuté dans le Containerfile avec /ctx = contenu de build_files/ + system_files/.
 # =============================================================================
 

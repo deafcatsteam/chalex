@@ -131,7 +131,7 @@ jobs:
 
           echo "digest=${digest}" >> $GITHUB_OUTPUT
 
-      # Signature cosign : OBLIGATOIRE pour HTMC Prime OS, car l'installation
+      # Signature cosign : OBLIGATOIRE pour Chalex, car l'installation
       # recommandée bascule ensuite sur la politique « signée » (voir README).
       # Prérequis : secret de dépôt SIGNING_SECRET = contenu de cosign.key, et
       # cosign.pub commité à la racine du dépôt.

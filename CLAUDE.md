@@ -1,6 +1,7 @@
-# HTMC Prime OS — consignes pour Claude
+# Chalex — consignes pour Claude
 
-Image bootc dérivée de Bazzite pour la console de salon « HTMC Prime »
+Image bootc dérivée de Bazzite pour la console de salon « HTMC Prime » (nom du boîtier ;
+le système s'appelle Chalex, image `ghcr.io/deafcatsteam/chalex`)
 (Game Mode Steam, émulation, Secure Boot, mises à jour atomiques).
 Pas un fork : une image dérivée construite avec `ublue-os/image-template`.
 

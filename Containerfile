@@ -1,5 +1,5 @@
 # =============================================================================
-# HTMC Prime OS — image bootc dérivée de Bazzite pour la console « HTMC Prime »
+# Chalex — image bootc dérivée de Bazzite pour la console de salon « HTMC Prime » (le boîtier)
 # (i7-7700 + GTX 970 Maxwell, sortie TV 4K, usage manette)
 # =============================================================================
 

@@ -40,7 +40,33 @@ Suivre `docs/bios-msi-b250.md` : GTX 970 en carte principale, logo plein
 écran désactivé. Laisser le **CSM activé** pour l'instant : on ne le coupe
 qu'après avoir vérifié le GOP de la carte (`docs/gpu-970.md`).
 
-### 2. Installer Bazzite
+### 2. Installer Chalex
+
+**Prérequis** : le paquet `chalex` doit être **public** sur GitHub (Packages →
+chalex → Package settings → Change visibility). Sinon la console ne peut
+pas télécharger l'image, ni pour l'installer ni pour ses mises à jour.
+
+Deux méthodes. La A est la plus directe pour une console vierge, la B
+passe par l'ISO officielle de Bazzite.
+
+#### A. ISO Chalex (console vierge) — pas encore testée
+
+L'ISO contient Chalex et l'installe **directement**. En fin d'installation,
+elle indique au système de prendre ses mises à jour sur
+`ghcr.io/deafcatsteam/chalex:latest` (`disk_config/iso.toml`).
+
+1. GitHub → Actions → *Build disk images* → *Run workflow* (plateforme `amd64`).
+2. Télécharger l'artefact du run, le décompresser : fichier `install.iso`.
+3. L'écrire sur une clé USB (Fedora Media Writer, ou en root avec `dd`).
+   **RISQUÉ** : `dd` efface le disque visé sans confirmation, repérer d'abord
+   la clé avec `lsblk` (ici `/dev/sdX`) :
+   ```bash
+   dd if=install.iso of=/dev/sdX bs=4M status=progress oflag=sync
+   ```
+4. Démarrer la console sur la clé et installer. Créer ton compte : ce sera
+   le compte du Game Mode (connexion automatique du premier compte créé).
+
+#### B. ISO Bazzite, puis bascule sur Chalex
 
 Télécharger l'ISO sur [download.bazzite.gg](https://download.bazzite.gg)
 (guide officiel : [docs.bazzite.gg](https://docs.bazzite.gg/General/Installation_Guide/)).
@@ -50,23 +76,8 @@ c'est-à-dire l'image `bazzite-nvidia` : **[à vérifier]** sur le site, dont le
 intitulés n'ont pas pu être lus d'ici. L'édition Deck pour NVIDIA utilise
 les pilotes ouverts : **elle n'affiche rien sur une GTX 970**.
 
-Faire l'installation normalement et créer ton compte : ce sera le compte du
-Game Mode (connexion automatique du premier compte créé).
-
-### 3. Secure Boot : enrôler la clé du pilote NVIDIA
-
-Le pilote NVIDIA de Bazzite est signé avec la clé de Universal Blue. Pour
-qu'il se charge avec Secure Boot, il faut l'enrôler une fois (commande de Bazzite) :
-
-```bash
-ujust enroll-secure-boot-key
-```
-
-Au redémarrage, un écran bleu (MOK) s'affiche, **clavier en QWERTY** :
-choisir *Enroll MOK*, puis saisir le mot de passe `universalblue`.
-Ensuite, activer Secure Boot dans le BIOS (CSM coupé, voir `docs/bios-msi-b250.md`).
-
-### 4. Basculer sur Chalex
+Faire l'installation normalement et créer ton compte (compte du Game Mode,
+comme en A). Puis basculer sur Chalex :
 
 ```bash
 bootc switch ghcr.io/deafcatsteam/chalex:latest
@@ -75,7 +86,9 @@ bootc switch ghcr.io/deafcatsteam/chalex:latest
 systemctl reboot
 ```
 
-Au redémarrage : écran de boot Chalex, puis Steam en Game Mode. Au premier
+#### Après l'installation (A ou B)
+
+Au démarrage : écran de boot Chalex, puis Steam en Game Mode. Au premier
 démarrage avec réseau, RetroDECK s'installe tout seul en arrière-plan
 (plusieurs Go).
 
@@ -84,12 +97,19 @@ démarrage avec réseau, RetroDECK s'installe tout seul en arrière-plan
 > n'impose une signature qu'aux images `ghcr.io/ublue-os`. La vérification
 > sera ajoutée à l'image quand la clé publique `cosign.pub` sera dans le dépôt.
 
-### Autre méthode : ISO Chalex (OPTIONNEL)
+### 3. Secure Boot : enrôler la clé du pilote NVIDIA
 
-Le workflow `build-disk.yml` (lancement manuel dans l'onglet Actions) produit
-une ISO qui installe Bazzite puis bascule sur Chalex en fin d'installation
-(`disk_config/iso.toml`). Elle n'a pas encore été testée : la méthode
-ci-dessus reste la référence.
+Le pilote NVIDIA de Bazzite (repris tel quel dans Chalex) est signé avec la
+clé de Universal Blue. Pour qu'il se charge avec Secure Boot, il faut
+l'enrôler une fois (commande de Bazzite) :
+
+```bash
+ujust enroll-secure-boot-key
+```
+
+Au redémarrage, un écran bleu (MOK) s'affiche, **clavier en QWERTY** :
+choisir *Enroll MOK*, puis saisir le mot de passe `universalblue`.
+Ensuite, activer Secure Boot dans le BIOS (CSM coupé, voir `docs/bios-msi-b250.md`).
 
 ## Au quotidien
 

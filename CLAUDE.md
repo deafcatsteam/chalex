@@ -1,0 +1,45 @@
+# HTMC Prime OS — consignes pour Claude
+
+Image bootc dérivée de Bazzite pour la console de salon « HTMC Prime »
+(Game Mode Steam, émulation, Secure Boot, mises à jour atomiques).
+Pas un fork : une image dérivée construite avec `ublue-os/image-template`.
+
+## Matériel cible
+
+- CM MSI B250M PRO-VDH (B250 : pas d'OC CPU, RAM max 2400 MHz)
+- Intel i7-7700 (Kaby Lake, iGPU HD 630)
+- Zotac GTX 970 (Maxwell) : pilote NVIDIA **branche 580 obligatoire** (590+ ne gère plus Maxwell)
+- 32 Go DDR4, sortie TV 4K, usage manette
+
+## Règles du projet
+
+- Vérifier sur les sources officielles (dépôts ublue-os, docs Bazzite, docs bootc)
+  avant d'écrire du code. Ne jamais deviner un nom d'image, un tag ou un paquet.
+- Information introuvable ou ambiguë : s'arrêter et demander.
+- Commenter chaque choix dans les fichiers ; marquer clairement ce qui est
+  **optionnel** ou **risqué**. Commentaires et docs en français.
+- Une fonctionnalité = un fichier séparé, désactivable.
+- Petits commits, un par étape. Lancer `just lint` avant chaque commit.
+- Commandes destinées à l'utilisateur : il travaille en root, écrire sans `sudo`
+  (exception : workflows GitHub Actions, où le runner n'est pas root).
+
+## Skills ponytail
+
+Les skills `ponytail*` (`.claude/skills/`, voir `PONYTAIL-UPSTREAM.md`) servent
+surtout pour `/ponytail-review` et `/ponytail-audit`. En mode écriture, utiliser
+le niveau `lite`. **Les règles du projet ci-dessus priment** sur ponytail, en
+particulier : commenter chaque choix (pas seulement le « pourquoi » en une ligne).
+
+## Faits vérifiés (2026-12-17)
+
+- Base : `ghcr.io/ublue-os/bazzite-nvidia:stable`, seule image Bazzite en
+  `nvidia-lts` (= negativo17 `fedora-nvidia-580`). Contient : pilote 580.196.11,
+  noyau 6.18.68-ogc (LTS), Fedora 45, `terra-gamescope` 3.17.
+- `bazzite-deck-nvidia` utilise `nvidia-open` (Turing+) : inutilisable sur GTX 970.
+  Le Game Mode est donc porté dans ce dépôt depuis la couche deck de Bazzite.
+- Le modeset NVIDIA est fourni par `modprobe.d` (`nvidia-drm modeset=1`) : aucun karg NVIDIA requis.
+- Kargs : `/usr/lib/bootc/kargs.d/*.toml`. Retirer localement un karg fourni par
+  kargs.d est un comportement indéfini (doc bootc) : `mitigations=off` passe donc
+  par `rpm-ostree kargs` (toggle runtime), pas par kargs.d.
+- Bazzite supprime gamemode et utilise tuned (`tuned-ppd`) + scx. zram est déjà
+  configuré (zstd, min(RAM/2, 16 Go)).

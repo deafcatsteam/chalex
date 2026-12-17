@@ -1,0 +1,83 @@
+#!/usr/bin/bash
+# Chalex — extinction de la console depuis Home Assistant, par SSH.
+# Méthode proposée par la doc officielle Home Assistant (intégration
+# wake_on_lan, option turn_off + shell_command ssh).
+#
+# Sécurité : la clé de Home Assistant est ajoutée à root avec
+#   command="/usr/bin/systemctl poweroff",restrict
+# Quelle que soit la commande envoyée, cette clé ne peut QUE éteindre la
+# console : pas de shell, pas de transfert de port ni de fichiers.
+#
+# Usage (en root) :
+#   chalex-homeassistant activer "ssh-ed25519 AAAA... homeassistant"
+#   chalex-homeassistant desactiver
+#   chalex-homeassistant statut
+set -euo pipefail
+
+KEYS=/root/.ssh/authorized_keys
+MARQUE=chalex-homeassistant
+
+if [[ $EUID -ne 0 ]]; then
+  echo "À lancer en root." >&2
+  exit 1
+fi
+
+retirer_cle() {
+  if [[ -f $KEYS ]]; then
+    sed -i "/ ${MARQUE}\$/d" "$KEYS"
+  fi
+}
+
+statut() {
+  # Interface Ethernet active (la première trouvée).
+  IFACE=$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2=="ethernet" && $3=="connected" {print $1; exit}')
+  if [[ -z ${IFACE} ]]; then
+    echo "Aucune connexion Ethernet active : le Wake-on-LAN demande un câble réseau."
+  else
+    echo "Interface    : ${IFACE}"
+    echo "Adresse MAC  : $(nmcli -e no -g GENERAL.HWADDR device show "${IFACE}")"
+    echo "Adresse IP   : $(nmcli -g IP4.ADDRESS device show "${IFACE}" | cut -d/ -f1)"
+    # « g » = réveil par paquet magique actif sur la carte.
+    echo "Wake-on-LAN  : $(ethtool "${IFACE}" | awk -F': ' '/^\s*Wake-on:/ {print $2}') (g = actif)"
+  fi
+  echo "Service SSH  : $(systemctl is-enabled sshd.service 2>/dev/null || true)"
+  if grep -qs " ${MARQUE}\$" "$KEYS"; then
+    echo "Clé Home Assistant : présente (extinction seulement)"
+  else
+    echo "Clé Home Assistant : absente"
+  fi
+}
+
+case "${1:-statut}" in
+  activer)
+    CLE=${2:-}
+    # Validation : un type de clé SSH connu suivi de sa valeur base64.
+    if ! [[ $CLE =~ ^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521))\ [A-Za-z0-9+/=]+ ]]; then
+      echo "Clé publique invalide. Attendu : \"ssh-ed25519 AAAA...\"" >&2
+      exit 1
+    fi
+    read -r TYPE VALEUR _ <<< "$CLE"
+    mkdir -p /root/.ssh
+    chmod 700 /root/.ssh
+    retirer_cle
+    echo "command=\"/usr/bin/systemctl poweroff\",restrict ${TYPE} ${VALEUR} ${MARQUE}" >> "$KEYS"
+    chmod 600 "$KEYS"
+    # Contexte SELinux correct pour que sshd accepte de lire le fichier.
+    restorecon -R /root/.ssh
+    systemctl enable --now sshd.service
+    echo "Clé ajoutée, SSH actif."
+    statut
+    ;;
+  desactiver)
+    retirer_cle
+    echo "Clé Home Assistant retirée."
+    echo "SSH reste actif. Si tu ne t'en sers pas : systemctl disable --now sshd"
+    ;;
+  statut)
+    statut
+    ;;
+  *)
+    echo "Usage : $0 activer \"<clé publique>\" | desactiver | statut" >&2
+    exit 1
+    ;;
+esac

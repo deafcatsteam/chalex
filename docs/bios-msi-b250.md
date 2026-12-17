@@ -87,6 +87,15 @@ proprement qu'en UEFI, et Secure Boot l'exige (voir `docs/branding.md`).
    - Retour arrière : `systemctl disable intel-undervolt.service` puis
      redémarrer (le décalage disparaît à l'extinction).
 
+## Réveil réseau (Home Assistant) — OPTIONNEL
+
+Pour allumer la console à distance (voir `docs/homeassistant.md`).
+
+| Réglage | Valeur | Pourquoi |
+|---|---|---|
+| ErP Ready **[à vérifier]** | **Disabled** | Activé, il coupe l'alimentation de la carte réseau quand le PC est éteint : plus de réveil possible. |
+| Resume By Onboard Intel LAN / PCI-E PME **[à vérifier]** | **Enabled** | Autorise le réveil par la carte réseau. |
+
 ## Mise à jour du BIOS — OPTIONNEL
 
 - Outil intégré M-Flash **[à vérifier]** : fichier BIOS sur une clé USB en FAT32.

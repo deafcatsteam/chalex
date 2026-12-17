@@ -55,3 +55,7 @@ chalex-toggle-lact:
 # Tester si le CPU accepte l'undervolt (verrou Plundervolt / BIOS). En root.
 chalex-undervolt-test:
     /usr/libexec/chalex-undervolt-test
+
+# Home Assistant : extinction par SSH (activer "<clé>" | desactiver | statut). En root.
+chalex-homeassistant ACTION="statut" CLE="":
+    /usr/libexec/chalex-homeassistant "{{ ACTION }}" "{{ CLE }}"

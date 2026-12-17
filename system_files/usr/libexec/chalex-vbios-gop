@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+"""Chalex — liste les images d'une VBIOS (fichier .rom) et dit si elle
+contient un GOP UEFI, nécessaire pour démarrer en UEFI pur (CSM désactivé).
+
+Usage : /usr/libexec/chalex-vbios-gop gtx970.rom
+Méthode : chaque image d'une ROM PCI a une structure « PCIR » dont l'octet
+0x14 donne le type de code (0 = BIOS legacy x86, 3 = EFI). On cherche toutes
+les signatures PCIR plutôt que de suivre la chaîne d'images, car NVIDIA
+chaîne ses images de façon particulière (en-têtes NPDE, cf. GOPupd).
+Lecture seule : ne modifie rien.
+"""
+import re
+import sys
+
+TYPES = {0: "BIOS legacy", 3: "UEFI GOP"}
+
+rom = open(sys.argv[1], "rb").read()
+if rom[:2] != b"\x55\xaa":
+    sys.exit("Pas une ROM PCI (signature 55 AA absente) : sauvegarde ratée ?")
+
+gop = False
+for m in re.finditer(b"PCIR", rom):
+    p = m.start()
+    vendor = int.from_bytes(rom[p + 4:p + 6], "little")
+    device = int.from_bytes(rom[p + 6:p + 8], "little")
+    code = rom[p + 0x14]
+    gop |= code == 3
+    print(f"{p:#08x}  {vendor:04x}:{device:04x}  {TYPES.get(code, f'type {code}')}")
+
+print("GOP UEFI présent : CSM désactivable." if gop
+      else "Pas de GOP UEFI : garder le CSM, ou ajouter un GOP (GOPupd, voir docs/gpu-970.md).")

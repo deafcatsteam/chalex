@@ -23,3 +23,4 @@ cp -avf "/ctx/system_files"/. /
 /ctx/31-services.sh   # désactive les services inutiles (modem, impression...)
 /ctx/40-gpu-lact.sh   # GPU : LACT installé, éteint par défaut
 /ctx/50-cpu-undervolt.sh  # CPU : intel-undervolt installé, éteint (OPTIONNEL, RISQUÉ)
+/ctx/60-emulation.sh      # émulation : RetroDECK au premier démarrage

@@ -1,0 +1,27 @@
+# Chalex — installe RetroDECK (Flatpak Flathub) une seule fois, au premier
+# démarrage avec réseau. Les Flatpak ne vont pas dans l'image bootc : ils
+# vivent dans /var, comme ceux de Bazzite (bazzite-flatpak-manager).
+# Une fois réussi, un fichier témoin empêche toute réinstallation : si tu
+# désinstalles RetroDECK, il ne revient pas.
+# Désactivable : systemctl disable chalex-retrodeck.service
+[Unit]
+Description=Chalex : installation de RetroDECK (une seule fois)
+Wants=network-online.target
+# Après Bazzite, qui active le dépôt Flathub.
+After=network-online.target bazzite-flatpak-manager.service
+ConditionPathExists=!/var/lib/chalex/retrodeck-installe
+# Pas de limite au nombre d'essais (voir Restart= plus bas).
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# ID Flathub vérifié le 2026-12-17 (dépôt github.com/flathub/net.retrodeck.retrodeck).
+ExecStart=/usr/bin/flatpak install --system --noninteractive flathub net.retrodeck.retrodeck
+ExecStartPost=/usr/bin/mkdir -p /var/lib/chalex
+ExecStartPost=/usr/bin/touch /var/lib/chalex/retrodeck-installe
+# Pas de réseau ou Flathub indisponible : on réessaie toutes les 5 minutes.
+Restart=on-failure
+RestartSec=300
+
+[Install]
+WantedBy=multi-user.target

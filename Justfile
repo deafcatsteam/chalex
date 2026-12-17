@@ -452,7 +452,15 @@ lint:
     # Scripts de build et scripts installés dans l'image
     echo "== shellcheck"
     mapfile -t scripts < <(git ls-files '*.sh')
-    if (( ${#scripts[@]} )); then shellcheck "${scripts[@]}" || rc=1; fi
+    # + scripts sans extension installés dans l'image (libexec...), repérés
+    # par leur shebang bash : sinon shellcheck ne les voit jamais.
+    while IFS= read -r f; do
+        if head -n1 "$f" | grep -qE '^#!.*\bbash\b'; then scripts+=("$f"); fi
+    done < <(git ls-files 'system_files*/usr/libexec/*')
+    if (( ${#scripts[@]} )); then
+        printf '   %s\n' "${scripts[@]}"
+        shellcheck "${scripts[@]}" || rc=1
+    fi
     # Tous les YAML suivis par git (config : .yamllint)
     echo "== yamllint";   git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint --strict || rc=1
     # Syntaxe des fichiers Just

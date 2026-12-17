@@ -4,3 +4,6 @@ output
 _build-*/**
 *_chunkah_*
 *_rpm-ostree_*
+
+# Caches Python (ne doivent jamais finir dans system_files/ ni dans l image)
+__pycache__/

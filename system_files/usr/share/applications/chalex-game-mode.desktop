@@ -1,0 +1,10 @@
+# Chalex — raccourci du bureau KDE pour revenir au Game Mode.
+# steamosctl ferme la session KDE ; SDDM (Relogin) rouvre alors le Game Mode.
+# Icône fournie par steamdeck-kde-presets-desktop (déjà dans Bazzite).
+[Desktop Entry]
+Type=Application
+Name=Retour au Game Mode
+Comment=Ferme le bureau et relance Steam en mode console
+Exec=steamosctl switch-to-game-mode
+Icon=steamdeck-gaming-return
+Categories=Game;

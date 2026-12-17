@@ -1,0 +1,29 @@
+#!/usr/bin/bash
+# Chalex — appelé par Steam (via steamos-session-select, paquet
+# gamescope-session-steam) quand on choisit « Passer au bureau » dans le Game Mode.
+# Adapté de Bazzite (system_files/deck/shared/usr/libexec/os-session-select,
+# Apache-2.0) : seule la session KDE existe ici, donc pas de détection GNOME.
+# steamosctl s'exécute en utilisateur (bus de session), sans sudo.
+set -e
+
+session="${1:-gamescope}"
+
+case "$session" in
+  # « persistent » : Steam demande que le bureau devienne le mode par défaut.
+  plasma-wayland-persistent|plasma-x11-persistent)
+    steamosctl set-default-login-mode desktop
+    steamosctl switch-to-desktop-mode
+    ;;
+  # Bascule ponctuelle : bureau pour cette session, Game Mode au prochain boot.
+  plasma|plasma-wayland)
+    steamosctl switch-to-desktop-mode
+    ;;
+  gamescope)
+    steamosctl set-default-login-mode game
+    steamosctl switch-to-game-mode
+    ;;
+  *)
+    echo >&2 "!! Session inconnue : '$session'"
+    exit 1
+    ;;
+esac

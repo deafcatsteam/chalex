@@ -1,0 +1,12 @@
+# Chalex — session Game Mode (Steam en mode console dans gamescope).
+# Pourquoi ce nom : steamos-manager (paquet Terra) code en dur
+# « gamescope-wayland.desktop » comme session du Game Mode (session.rs,
+# session_for_mode). Le paquet gamescope-session-steam ne fournit que
+# gamescope-session-steam.desktop : ce fichier fait le lien, même commande.
+[Desktop Entry]
+Encoding=UTF-8
+Name=Game Mode (Steam)
+Comment=Steam en mode console dans gamescope
+Exec=gamescope-session-plus steam
+Type=Application
+DesktopNames=gamescope

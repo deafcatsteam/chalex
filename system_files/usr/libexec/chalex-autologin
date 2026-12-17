@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# Chalex — écrit l'utilisateur de l'autologin SDDM avant le démarrage de SDDM.
+# Adapté de Bazzite (usr/libexec/bazzite-autologin, Apache-2.0), simplifié :
+# la session (Game Mode ou bureau) est gérée par holo.conf et steamos-manager,
+# ici on ne fixe que l'utilisateur.
+# Choix : le premier compte créé (UID 1000), celui de l'installation Bazzite.
+set -euo pipefail
+
+if ! USER_NAME=$(id -nu 1000 2>/dev/null); then
+  # Pas de compte 1000 : on laisse SDDM afficher l'écran de connexion.
+  echo "Aucun utilisateur UID 1000, autologin non configuré" >&2
+  exit 0
+fi
+
+mkdir -p /etc/sddm.conf.d
+printf '[Autologin]\nUser=%s\n' "${USER_NAME}" > /etc/sddm.conf.d/zz-chalex-autologin.conf
+
+# Repris de Bazzite : une date de modification dans le futur (horloge pas
+# encore synchronisée au boot) empêche SDDM de voir les bascules de session.
+find /etc/sddm.conf /etc/sddm.conf.d -maxdepth 1 -newermt now \
+  -print -exec touch -h -m -d @0 {} +

@@ -1,0 +1,11 @@
+# Chalex — lance chalex-autologin avant SDDM (repris de bazzite-autologin.service).
+[Unit]
+Description=Chalex : utilisateur de l'autologin SDDM (Game Mode)
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/chalex-autologin
+
+[Install]
+WantedBy=multi-user.target

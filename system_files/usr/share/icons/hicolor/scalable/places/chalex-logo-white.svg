@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Logo Chalex monochrome lin (#EDE3D2), pour fonds sombres et écran de boot.
+     La feuille du bas est en contour : en aplat, les deux feuilles se confondraient. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-135 -135 285 270" width="285" height="270">
+  <path d="M 84 -76 A 113 113 0 1 0 84 76" fill="none" stroke="#EDE3D2" stroke-width="34" stroke-linecap="round"/>
+  <path transform="translate(22,-2)" d="M 0 0 C 25 -42 80 -58 118 -44 C 104 -6 52 18 0 0 Z" fill="#EDE3D2"/>
+  <path transform="translate(22,2) scale(1,-1)" d="M 0 0 C 25 -42 80 -58 118 -44 C 104 -6 52 18 0 0 Z" fill="none" stroke="#EDE3D2" stroke-width="7"/>
+</svg>

@@ -14,3 +14,5 @@ cp -avf "/ctx/system_files"/. /
 # Les étapes fonctionnelles seront ajoutées ici sous forme de scripts
 # numérotés (/ctx/NN-nom.sh), un par fonctionnalité, pour pouvoir en
 # désactiver une en commentant une seule ligne.
+
+/ctx/10-branding.sh   # nom affiché et logo Chalex

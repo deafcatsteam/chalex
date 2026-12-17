@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Icône Chalex simplifiée pour les petites tailles (64 px et moins) :
+     trait plus épais, feuilles plus grandes, sans dégradé ni nervures. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -140 290 280" width="290" height="280">
+  <path d="M 80 -80 A 108 108 0 1 0 80 80" fill="none" stroke="#8A6240" stroke-width="52" stroke-linecap="round"/>
+  <path transform="translate(10,-4) scale(1.15)" d="M 0 0 C 25 -42 80 -58 118 -44 C 104 -6 52 18 0 0 Z" fill="#7FA37A"/>
+  <path transform="translate(10,4) scale(1.15,-1.15)" d="M 0 0 C 25 -42 80 -58 118 -44 C 104 -6 52 18 0 0 Z" fill="#4F7A57"/>
+</svg>

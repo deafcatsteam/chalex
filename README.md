@@ -88,7 +88,7 @@ démarrage avec réseau, RetroDECK s'installe tout seul en arrière-plan
 
 Le workflow `build-disk.yml` (lancement manuel dans l'onglet Actions) produit
 une ISO qui installe Bazzite puis bascule sur Chalex en fin d'installation
-(`disk_config/iso-kde.toml`). Elle n'a pas encore été testée : la méthode
+(`disk_config/iso.toml`). Elle n'a pas encore été testée : la méthode
 ci-dessus reste la référence.
 
 ## Au quotidien

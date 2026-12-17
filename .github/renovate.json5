@@ -11,11 +11,11 @@
       "automerge": true,
       "matchUpdateTypes": ["pin", "pinDigest"]
     },
-    // This prevents the default demo image used in ublue-os/image-template
-    // from being pinned as it serves no purpose there
+    // Ne pas épingler l'image de base par digest : on veut suivre le tag
+    // « stable » de Bazzite, le build hebdomadaire se charge de le rafraîchir.
     {
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/ublue-os/bazzite"],
+      "matchPackageNames": ["ghcr.io/ublue-os/bazzite-nvidia"],
       "pinDigests": false
     },
     {

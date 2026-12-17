@@ -14,3 +14,24 @@ chalex-toggle-gamemode:
         steamosctl set-default-login-mode game
         echo "Démarrage sur le Game Mode."
     fi
+
+# Activer/désactiver mitigations=off (protections CPU Spectre/Meltdown). Redémarrage requis.
+chalex-toggle-mitigations:
+    #!/usr/bin/bash
+    set -euo pipefail
+    # RISQUÉ : mitigations=off retire les protections contre les failles CPU
+    # (Spectre, Meltdown, MDS...). Gain mesurable sur un Kaby Lake (quelques %
+    # en jeu, plus en compilation), au prix de la sécurité : à réserver à une
+    # machine qui ne fait que jouer. Passe par rpm-ostree kargs et non par
+    # kargs.d : retirer localement un karg de kargs.d n'est pas défini par bootc.
+    # rpm-ostree demande le mot de passe administrateur (polkit).
+    # On lit les kargs du PROCHAIN démarrage (pas /proc/cmdline) : relancer la
+    # recette avant de redémarrer annule donc bien le changement en attente.
+    if rpm-ostree kargs | grep -qw 'mitigations=off'; then
+        rpm-ostree kargs --delete-if-present=mitigations=off
+        echo "Protections CPU réactivées au prochain démarrage."
+    else
+        rpm-ostree kargs --append-if-missing=mitigations=off
+        echo "mitigations=off actif au prochain démarrage (protections CPU retirées)."
+    fi
+    echo "Redémarre pour appliquer : systemctl reboot"

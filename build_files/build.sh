@@ -19,3 +19,5 @@ cp -avf "/ctx/system_files"/. /
 /ctx/11-kde-theme.sh  # fond d'écran et couleurs du bureau KDE
 /ctx/12-plymouth.sh   # écran de boot (RISQUÉ : reconstruit l'initramfs)
 /ctx/20-gamemode.sh   # Game Mode au démarrage (RISQUÉ : non testé sur Maxwell)
+/ctx/30-cpu-tuned.sh  # CPU : profil tuned équilibré avec EPP performance
+/ctx/31-services.sh   # désactive les services inutiles (modem, impression...)

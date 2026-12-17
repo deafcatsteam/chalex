@@ -1,0 +1,45 @@
+#!/usr/bin/bash
+# Chalex — teste si le CPU accepte un undervolt, sans rien laisser derrière.
+# Méthode : applique -5 mV sur le domaine « CPU » (sans danger) avec
+# intel-undervolt, qui relit le registre après écriture et affiche
+# « Values do not equal » si le CPU ignore l'écriture.
+#   - écriture refusée par le CPU -> verrou Plundervolt (microcode Intel
+#     de fin 2019) ou « overclocking lock » du BIOS ;
+#   - « Operation not permitted » -> le noyau bloque l'écriture MSR
+#     (paramètre lockdown= ou msr.allow_writes=off) ;
+#   - valeur relue -> undervolt possible.
+# Ensuite : remet le décalage CPU à 0 et restaure /etc/intel-undervolt.conf.
+# Hypothèse : aucun undervolt n'était appliqué avant le test.
+set -euo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+  echo "À lancer en root." >&2
+  exit 1
+fi
+
+CONF=/etc/intel-undervolt.conf
+BACKUP=$(mktemp)
+cp -a "$CONF" "$BACKUP"
+restore() {
+  # Décalage CPU remis à 0, puis config d'origine remise sans l'appliquer.
+  echo "undervolt 0 'CPU' 0" > "$CONF"
+  intel-undervolt apply > /dev/null 2>&1 || true
+  cp -a "$BACKUP" "$CONF"
+  rm -f "$BACKUP"
+}
+trap restore EXIT
+
+echo "undervolt 0 'CPU' -5" > "$CONF"
+OUT=$(intel-undervolt apply 2>&1) && RC=0 || RC=$?
+echo "$OUT"
+
+if [[ $RC -eq 0 ]]; then
+  echo "=> Undervolt POSSIBLE : le CPU a accepté -5 mV (remis à 0)."
+elif grep -q 'Values do not equal' <<< "$OUT"; then
+  echo "=> Undervolt VERROUILLÉ par le CPU/BIOS (Plundervolt ou overclocking lock)."
+  echo "   Voir docs/bios-msi-b250.md : réglage BIOS éventuel, sinon rien à faire."
+elif grep -q 'Operation not permitted' <<< "$OUT"; then
+  echo "=> Écriture bloquée par le noyau (lockdown ou msr.allow_writes)."
+else
+  echo "=> Résultat inattendu (code $RC), voir la sortie ci-dessus."
+fi

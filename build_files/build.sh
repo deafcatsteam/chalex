@@ -22,3 +22,4 @@ cp -avf "/ctx/system_files"/. /
 /ctx/30-cpu-tuned.sh  # CPU : profil tuned équilibré avec EPP performance
 /ctx/31-services.sh   # désactive les services inutiles (modem, impression...)
 /ctx/40-gpu-lact.sh   # GPU : LACT installé, éteint par défaut
+/ctx/50-cpu-undervolt.sh  # CPU : intel-undervolt installé, éteint (OPTIONNEL, RISQUÉ)

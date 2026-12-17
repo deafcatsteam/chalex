@@ -51,3 +51,7 @@ chalex-toggle-lact:
             echo "Exemple commenté pour la GTX 970 : /etc/lact/config.yaml.exemple"
         fi
     fi
+
+# Tester si le CPU accepte l'undervolt (verrou Plundervolt / BIOS). En root.
+chalex-undervolt-test:
+    /usr/libexec/chalex-undervolt-test

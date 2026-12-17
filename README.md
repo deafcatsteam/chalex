@@ -139,6 +139,8 @@ graphique, LACT, etc.) sont dans les fichiers de `docs/`.
 
 - `build_files/build.sh` : point d'entrée, appelle les scripts numérotés.
 - `system_files/` : fichiers copiés tels quels à la racine de l'image.
+- `system_files_gamemode/` : fichiers du Game Mode, copiés par
+  `20-gamemode.sh` seulement (rien ne reste si ce script est désactivé).
 - `just lint` : vérifie le dépôt (actionlint, hadolint, shellcheck, yamllint).
 - Build local :
   ```bash

@@ -2,6 +2,7 @@
 # =============================================================================
 # Point d'entrée du build Chalex.
 # Exécuté dans le Containerfile avec /ctx = contenu de build_files/ + system_files/.
+# (system_files_gamemode/ est aussi dans /ctx, mais copié par 20-gamemode.sh.)
 # =============================================================================
 
 set -ouex pipefail

@@ -39,6 +39,12 @@ dnf5 -y install --enable-repo=terra \
 # (un seul display-manager). Bazzite Deck le retire aussi.
 dnf5 -y remove plasma-login-manager
 
+# Fichiers du Game Mode (session, bascule, autologin, menu) : rangés à part
+# dans system_files_gamemode/ et copiés ICI, pas par build.sh. Désactiver ce
+# script ne laisse donc aucun fichier orphelin dans l'image. Copiés après dnf
+# pour qu'aucun paquet ne les écrase (aucun ne les fournit, vérifié rpm -qf).
+cp -avf /ctx/system_files_gamemode/. /
+
 # Services (comme 04-finalize.sh de Bazzite Deck) :
 #   - sddm : gestionnaire de connexion par défaut ;
 #   - steamos-manager : démon système + démon de session (--global) ;

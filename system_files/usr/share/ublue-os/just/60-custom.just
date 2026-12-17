@@ -7,6 +7,11 @@
 chalex-toggle-gamemode:
     #!/usr/bin/bash
     set -euo pipefail
+    # Le Game Mode peut être retiré de l'image (20-gamemode.sh désactivé).
+    if ! command -v steamosctl >/dev/null; then
+        echo "Game Mode absent de cette image."
+        exit 1
+    fi
     if [[ "$(steamosctl get-default-login-mode)" == "game" ]]; then
         steamosctl set-default-login-mode desktop
         echo "Démarrage sur le bureau KDE."

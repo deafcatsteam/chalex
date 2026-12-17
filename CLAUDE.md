@@ -44,3 +44,16 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   par `rpm-ostree kargs` (toggle runtime), pas par kargs.d.
 - Bazzite supprime gamemode et utilise tuned (`tuned-ppd`) + scx. zram est déjà
   configuré (zstd, min(RAM/2, 16 Go)).
+- Gestionnaire de connexion de la base : `plasma-login-manager` (`plasmalogin.service`).
+  Le Game Mode le retire et installe `sddm`, `gamescope-session-steam` et
+  `steamos-manager` (dépôt Terra, désactivé par défaut : activé le temps du dnf).
+  `holo.conf` laisse `steamos-manager` piloter SDDM ; bascule via `steamosctl`.
+- `ujust` : le justfile Bazzite importe `/usr/share/ublue-os/just/60-custom.just`.
+- `/root` est un lien vers `var/roothome` ; `/etc` est fusionné à 3 voies aux mises à jour.
+- sshd de la base : `sshd_config.d/*.conf` lus en premier (première valeur lue
+  gagne) ; par défaut `PasswordAuthentication yes`, `PermitRootLogin prohibit-password`.
+- `bootc container lint` sain = « Checks passed: 14 ».
+- Signature : `build.yml` pousse sur GHCR **avant** de signer (sans `SIGNING_SECRET`,
+  image publiée non signée, job en échec). La console ne vérifie pas encore la
+  signature de Chalex (`policy.json` accepte docker par défaut) : en attente de `cosign.pub`.
+- Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

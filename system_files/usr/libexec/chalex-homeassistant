@@ -7,6 +7,9 @@
 #   command="/usr/bin/systemctl poweroff",restrict
 # Quelle que soit la commande envoyée, cette clé ne peut QUE éteindre la
 # console : pas de shell, pas de transfert de port ni de fichiers.
+# « activer » coupe aussi la connexion SSH par mot de passe (sshd de Fedora
+# l'accepte par défaut) : ouvrir SSH ne doit pas exposer le mot de passe de
+# root sur le réseau local. Elle reste coupée après « desactiver ».
 #
 # Usage (en root) :
 #   chalex-homeassistant activer "ssh-ed25519 AAAA... homeassistant"
@@ -14,10 +17,15 @@
 #   chalex-homeassistant statut
 set -euo pipefail
 
-KEYS=/root/.ssh/authorized_keys
+# CHALEX_RACINE : préfixe des chemins, pour le test uniquement
+# (tests/chalex-homeassistant.sh). Vide en usage normal.
+RACINE=${CHALEX_RACINE:-}
+KEYS=${RACINE}/root/.ssh/authorized_keys
+# Préfixe 20- : lu avant 40-/50-redhat, et la première valeur lue gagne dans sshd.
+SANS_MDP=${RACINE}/etc/ssh/sshd_config.d/20-chalex-sans-mot-de-passe.conf
 MARQUE=chalex-homeassistant
 
-if [[ $EUID -ne 0 ]]; then
+if [[ $EUID -ne 0 && -z $RACINE ]]; then
   echo "À lancer en root." >&2
   exit 1
 fi
@@ -41,6 +49,11 @@ statut() {
     echo "Wake-on-LAN  : $(ethtool "${IFACE}" | awk -F': ' '/^\s*Wake-on:/ {print $2}') (g = actif)"
   fi
   echo "Service SSH  : $(systemctl is-enabled sshd.service 2>/dev/null || true)"
+  if [[ -f $SANS_MDP ]]; then
+    echo "SSH mot de passe : refusé"
+  else
+    echo "SSH mot de passe : config par défaut (accepté si sshd tourne)"
+  fi
   if grep -qs " ${MARQUE}\$" "$KEYS"; then
     echo "Clé Home Assistant : présente (extinction seulement)"
   else
@@ -57,15 +70,20 @@ case "${1:-statut}" in
       exit 1
     fi
     read -r TYPE VALEUR _ <<< "$CLE"
-    mkdir -p /root/.ssh
-    chmod 700 /root/.ssh
+    mkdir -p "${RACINE}/root/.ssh"
+    chmod 700 "${RACINE}/root/.ssh"
     retirer_cle
     echo "command=\"/usr/bin/systemctl poweroff\",restrict ${TYPE} ${VALEUR} ${MARQUE}" >> "$KEYS"
     chmod 600 "$KEYS"
     # Contexte SELinux correct pour que sshd accepte de lire le fichier.
-    restorecon -R /root/.ssh
+    restorecon -R "${RACINE}/root/.ssh"
+    mkdir -p "$(dirname "$SANS_MDP")"
+    printf '%s\n' "# Écrit par chalex-homeassistant : SSH par clé uniquement." \
+      "PasswordAuthentication no" > "$SANS_MDP"
     systemctl enable --now sshd.service
-    echo "Clé ajoutée, SSH actif."
+    # Si sshd tournait déjà, il doit relire sa config.
+    systemctl reload sshd.service
+    echo "Clé ajoutée, SSH actif (par clé uniquement, mot de passe refusé)."
     statut
     ;;
   desactiver)

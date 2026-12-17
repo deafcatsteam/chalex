@@ -37,6 +37,10 @@ Cette commande active SSH (le pare-feu de Bazzite l'autorise déjà) et
 affiche l'**adresse MAC** et l'**IP** à reporter dans Home Assistant.
 Sécurité : la clé ajoutée ne peut **que** lancer `systemctl poweroff`. Elle
 ne donne ni shell, ni transfert de fichiers, quelle que soit la commande envoyée.
+La commande coupe aussi la connexion SSH par mot de passe
+(`/etc/ssh/sshd_config.d/20-chalex-sans-mot-de-passe.conf`) : sans ça, Fedora
+l'accepte par défaut pour les autres comptes. Elle reste coupée après
+`desactiver` ; supprimer ce fichier pour revenir au comportement de Fedora.
 
 Vérifier à tout moment : `ujust chalex-homeassistant statut`
 (ligne `Wake-on-LAN : g` = actif). Retirer la clé :

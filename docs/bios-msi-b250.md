@@ -47,7 +47,7 @@ proprement qu'en UEFI, et Secure Boot l'exige (voir `docs/branding.md`).
 - Prérequis : CSM coupé (ligne « Windows 10 WHQL Support » ci-dessus).
 - Le pilote NVIDIA de Bazzite est signé avec une clé Universal Blue. Il faut
   l'enrôler une fois (MOK), sinon le pilote ne se charge pas avec Secure Boot.
-  La procédure sera dans le README (étape d'installation).
+  Procédure : README, étape « 3. Secure Boot ».
 
 ## Mémoire
 

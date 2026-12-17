@@ -465,6 +465,9 @@ lint:
     echo "== yamllint";   git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint --strict || rc=1
     # Syntaxe des fichiers Just
     echo "== just";       just check >/dev/null || rc=1
+    # Tests des scripts sensibles (tests/*.sh, sans root, avec faux systemctl...)
+    echo "== tests"
+    for t in tests/*.sh; do bash "$t" || rc=1; done
     exit "$rc"
 
 # Runs shfmt on all Bash scripts

@@ -141,7 +141,8 @@ graphique, LACT, etc.) sont dans les fichiers de `docs/`.
 - `system_files/` : fichiers copiés tels quels à la racine de l'image.
 - `system_files_gamemode/` : fichiers du Game Mode, copiés par
   `20-gamemode.sh` seulement (rien ne reste si ce script est désactivé).
-- `just lint` : vérifie le dépôt (actionlint, hadolint, shellcheck, yamllint).
+- `just lint` : vérifie le dépôt (actionlint, hadolint, shellcheck, yamllint)
+  et lance les tests de `tests/`.
 - Build local :
   ```bash
   podman build -t localhost/chalex:test .

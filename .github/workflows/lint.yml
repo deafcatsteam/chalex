@@ -1,6 +1,6 @@
 ---
 # Lint du dépôt à chaque push et pull request : lance `just lint`, la même
-# recette qu'en local (actionlint, hadolint, shellcheck, yamllint, just).
+# recette qu'en local (actionlint, hadolint, shellcheck, yamllint, just, tests).
 # Rapide (~1 min) : détecte les erreurs avant le build complet de l'image (~20 min).
 name: Lint
 

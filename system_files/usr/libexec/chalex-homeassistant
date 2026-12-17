@@ -64,12 +64,15 @@ statut() {
 case "${1:-statut}" in
   activer)
     CLE=${2:-}
-    # Validation : un type de clé SSH connu suivi de sa valeur base64.
-    if ! [[ $CLE =~ ^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521))\ [A-Za-z0-9+/=]+ ]]; then
+    # Validation : un type de clé SSH connu suivi de sa valeur base64, vérifiée
+    # en entier (aucun guillemet ni virgule ne doit atteindre authorized_keys).
+    # Le commentaire de la clé est ignoré, remplacé par notre marque.
+    read -r TYPE VALEUR _ <<< "$CLE"
+    if ! [[ $TYPE =~ ^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521))$ \
+            && $VALEUR =~ ^[A-Za-z0-9+/]+={0,2}$ ]]; then
       echo "Clé publique invalide. Attendu : \"ssh-ed25519 AAAA...\"" >&2
       exit 1
     fi
-    read -r TYPE VALEUR _ <<< "$CLE"
     mkdir -p "${RACINE}/root/.ssh"
     chmod 700 "${RACINE}/root/.ssh"
     retirer_cle

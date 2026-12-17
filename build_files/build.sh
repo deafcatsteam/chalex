@@ -17,3 +17,4 @@ cp -avf "/ctx/system_files"/. /
 
 /ctx/10-branding.sh   # nom affiché et logo Chalex
 /ctx/11-kde-theme.sh  # fond d'écran et couleurs du bureau KDE
+/ctx/12-plymouth.sh   # écran de boot (RISQUÉ : reconstruit l'initramfs)

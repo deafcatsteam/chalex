@@ -1,0 +1,82 @@
+# Thème Plymouth « chalex » : écran entre le BIOS et Steam (démarrage, arrêt,
+# mises à jour hors ligne, mot de passe disque).
+# Moteur two-step, le même que le thème « bgrt » de Bazzite : stable et géré
+# en amont. Clés vérifiées dans /usr/lib64/plymouth/two-step.so (plymouth 26).
+# Images générées par tools/gen-plymouth-assets.py ; capslock, keyboard et
+# keymap-render sont copiées du thème Fedora « spinner » par 12-plymouth.sh.
+# Alignements : 0 = haut/gauche, 0.5 = centre, 1 = bas/droite.
+[Plymouth Theme]
+Name=Chalex
+Description=Logo Chalex sur fond noyer, spinner vert sauge
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/chalex
+# Cantarell : déjà dans l'image et déjà copiée dans l'initramfs par Bazzite.
+Font=Cantarell 16
+TitleFont=Cantarell Light 36
+# Dégradé vertical noyer nuit (#1E1712) -> presque noir (#120D0A).
+BackgroundStartColor=0x1e1712
+BackgroundEndColor=0x120d0a
+# Logo un peu au-dessus du centre, spinner en dessous.
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.42
+HorizontalAlignment=.5
+VerticalAlignment=.64
+# Champ de mot de passe sous le logo.
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.64
+# Titre des modes « mise à jour » sous le logo (le sous-titre suit le titre).
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.64
+# Barre de progression fine, sauge sur chêne foncé.
+ProgressBarHorizontalAlignment=.5
+ProgressBarVerticalAlignment=.72
+ProgressBarWidth=480
+ProgressBarHeight=6
+ProgressBarBackgroundColor=0x4a3426
+ProgressBarForegroundColor=0x7fa37a
+MessageBelowAnimation=true
+Transition=none
+TransitionDuration=0.0
+
+# UseFirmwareBackground=false : on n'affiche plus le logo MSI (BGRT) par-dessus.
+[boot-up]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Mise à jour du système…
+SubTitle=N'éteignez pas la console
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Mise à niveau du système…
+SubTitle=N'éteignez pas la console
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Mise à jour du firmware…
+SubTitle=N'éteignez pas la console
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Réinitialisation du système…
+SubTitle=N'éteignez pas la console

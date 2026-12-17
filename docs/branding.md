@@ -47,3 +47,22 @@ et la page « À propos » de KDE. `ID=bazzite` est conservé volontairement.
 
 Ce sont des valeurs par défaut : elles s'appliquent aux comptes qui ouvrent
 le bureau pour la première fois.
+
+## Écran de boot (Plymouth)
+
+`build_files/12-plymouth.sh` (**risqué**) : thème `chalex` (moteur two-step,
+comme le `bgrt` de Bazzite) puis reconstruction de l'initramfs avec la même
+commande dracut que Bazzite. Le build échoue si l'initramfs ne contient pas les
+modules NVIDIA, le thème ou le dossier de root.
+
+- Thème : `system_files/usr/share/plymouth/themes/chalex/chalex.plymouth`
+  (fond dégradé noyer, logo lin, spinner sauge, textes de mise à jour en français).
+- Images : générées par `python3 tools/gen-plymouth-assets.py` (vectorcraft-cli).
+- Affiché seulement en démarrage UEFI (CSM désactivé) : en mode legacy, Plymouth
+  n'a pas d'affichage graphique et montre un écran texte.
+- Si la console ne démarre plus : choisir l'entrée précédente dans GRUB.
+- Tester le thème sur la machine, sans redémarrer (depuis une console texte) :
+
+```bash
+plymouthd --debug; plymouth show-splash; sleep 8; plymouth quit
+```

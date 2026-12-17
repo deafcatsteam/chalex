@@ -35,3 +35,19 @@ chalex-toggle-mitigations:
         echo "mitigations=off actif au prochain démarrage (protections CPU retirées)."
     fi
     echo "Redémarre pour appliquer : systemctl reboot"
+
+# Activer/désactiver LACT (réglage du GPU : ventilateurs, puissance, fréquences)
+chalex-toggle-lact:
+    #!/usr/bin/bash
+    set -euo pipefail
+    # systemctl demande le mot de passe administrateur si besoin (polkit).
+    if systemctl is-enabled --quiet lactd.service; then
+        systemctl disable --now lactd.service
+        echo "LACT désactivé : la carte reprend ses réglages d'usine au prochain démarrage."
+    else
+        systemctl enable --now lactd.service
+        echo "LACT activé. Réglages : appli LACT sur le bureau KDE."
+        if [[ ! -f /etc/lact/config.yaml ]]; then
+            echo "Exemple commenté pour la GTX 970 : /etc/lact/config.yaml.exemple"
+        fi
+    fi

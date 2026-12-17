@@ -1,0 +1,59 @@
+# Chalex — EXEMPLE de configuration LACT pour la Zotac GTX 970 (Maxwell).
+# Ce fichier n'est PAS lu par LACT : il ne lit que /etc/lact/config.yaml.
+# Format vérifié sur la doc officielle LACT v0.10.1 (docs/CONFIG.md).
+#
+# Mise en service (en root) :
+#   1. lact cli list-gpus        -> copier l'identifiant de la carte
+#   2. cp /etc/lact/config.yaml.exemple /etc/lact/config.yaml
+#   3. remplacer REMPLACER-PAR-ID-GPU ci-dessous par cet identifiant
+#   4. ujust chalex-toggle-lact  (active le service lactd)
+# Plus simple : activer le service puis tout régler dans l'appli LACT
+# (bureau KDE), qui écrit elle-même config.yaml.
+#
+# Secours si un réglage fait planter la carte au démarrage : ajouter
+# temporairement « lact-reset » aux paramètres du noyau dans GRUB (touche e).
+# LACT remet alors sa config à zéro et garde l'ancienne dans /etc/lact.
+
+daemon:
+  log_level: info
+  # Membres du groupe wheel autorisés à piloter LACT (valeur par défaut).
+  admin_group: wheel
+
+# Délai (s) pour confirmer un réglage dans l'appli avant retour arrière.
+apply_settings_timer: 5
+
+gpus:
+  # Format : vendeur:modèle-sous-vendeur:sous-modèle-slot PCI.
+  # Une GTX 970 est 10DE:13C2 ; le reste dépend de la carte et du slot.
+  REMPLACER-PAR-ID-GPU:
+    # --- Ventilateurs : courbe plus calme pour le salon -------------------
+    fan_control_enabled: true
+    fan_control_settings:
+      mode: curve
+      # Température (°C) -> vitesse (0 à 1).
+      curve:
+        50: 0.30
+        60: 0.40
+        70: 0.60
+        80: 0.85
+        85: 1.0
+      # Sous 50 °C, rend la main au firmware de la carte (Nvidia uniquement).
+      # Sert à garder l'arrêt des ventilateurs au repos si la carte le gère.
+      auto_threshold: 50
+      # Attend 5 s avant de ralentir : évite le yo-yo pendant les chargements.
+      spindown_delay_ms: 5000
+      change_threshold: 2
+
+    # --- OPTIONNEL : limite de puissance (W) ---------------------------------
+    # La GTX 970 de référence est donnée pour 145 W. Baisser un peu (ex. 130)
+    # réduit chaleur et bruit pour une perte de performance faible.
+    # La valeur doit rester dans la plage affichée par l'appli LACT.
+    # power_cap: 130.0
+
+    # --- RISQUÉ : décalage de fréquence GPU / VRAM (MHz) ----------------------
+    # LACT conseille un pilote 565 ou plus récent (ici 580). Monter par petits
+    # pas et tester la stabilité en jeu. Une valeur instable peut planter.
+    # gpu_clock_offsets:
+    #   0: 50
+    # mem_clock_offsets:
+    #   0: 100

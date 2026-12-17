@@ -21,3 +21,4 @@ cp -avf "/ctx/system_files"/. /
 /ctx/20-gamemode.sh   # Game Mode au démarrage (RISQUÉ : non testé sur Maxwell)
 /ctx/30-cpu-tuned.sh  # CPU : profil tuned équilibré avec EPP performance
 /ctx/31-services.sh   # désactive les services inutiles (modem, impression...)
+/ctx/40-gpu-lact.sh   # GPU : LACT installé, éteint par défaut

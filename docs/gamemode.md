@@ -41,7 +41,7 @@ ligne dans `build_files/build.sh`). Porté de la couche deck de Bazzite
   Ou choisir l'image précédente dans GRUB (rollback).
 - **Deux GPU** : si l'iGPU HD 630 est actif dans le BIOS, gamescope peut le
   choisir. Mettre la sortie vidéo principale sur la carte PCIe (PEG) dans le
-  BIOS, voir `docs/bios-msi-b250.md` (à venir).
+  BIOS, voir `docs/bios-msi-b250.md`.
 - **Premier lancement de Steam** : sans archive de démarrage intégrée (Bazzite
   Deck en embarque une d'environ 600 Mo), Steam se télécharge au premier
   lancement : il faut le réseau. Pas un souci si Steam a déjà tourné sur le

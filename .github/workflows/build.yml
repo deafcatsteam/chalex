@@ -12,8 +12,13 @@ on:
   push:
     branches:
       - main
+    # Fichiers absents de l'image : les modifier ne relance pas un build de
+    # ~15 min. (system_files*/ ne contient aucun .md, vérifié.)
     paths-ignore:
-      - '**/README.md'
+      - '**/*.md'
+      - 'docs/**'
+      - 'tests/**'
+      - '.claude/**'
   workflow_dispatch:
 
 env:

@@ -16,3 +16,4 @@ cp -avf "/ctx/system_files"/. /
 # désactiver une en commentant une seule ligne.
 
 /ctx/10-branding.sh   # nom affiché et logo Chalex
+/ctx/11-kde-theme.sh  # fond d'écran et couleurs du bureau KDE

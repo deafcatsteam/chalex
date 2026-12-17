@@ -33,3 +33,17 @@ vectorcraft-cli convert system_files/usr/share/icons/hicolor/scalable/places/cha
 
 `build_files/10-branding.sh` : `PRETTY_NAME`, `LOGO` et `ANSI_COLOR` d'os-release,
 et la page « À propos » de KDE. `ID=bazzite` est conservé volontairement.
+
+`build_files/11-kde-theme.sh` : fond d'écran (`/usr/share/wallpapers/chalex.png`,
+3840x2160) et schéma de couleurs `Chalex.colors`, dérivé de Vapor :
+
+| Vapor (bleu)                  | Chalex                     |
+|-------------------------------|----------------------------|
+| fonds `36,39,44` / `21,28,35` | bois `38,29,22` / `30,23,18` |
+| fonds secondaires `77,77,77`  | chêne foncé `74,52,38`     |
+| accent `85,161,205` etc.      | vert sauge `127,163,122`   |
+| focus `52,108,146`            | vert `79,122,87`           |
+| texte `239,240,241`           | lin `237,227,210`          |
+
+Ce sont des valeurs par défaut : elles s'appliquent aux comptes qui ouvrent
+le bureau pour la première fois.

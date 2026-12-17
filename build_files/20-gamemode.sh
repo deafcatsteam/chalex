@@ -56,10 +56,6 @@ systemctl enable --global steamos-manager.service
 systemctl enable --global steamos-manager-session-cleanup.service
 systemctl enable chalex-autologin.service
 
-# /run est un tmpfs vide au boot : ce que dnf et le paquet sddm y laissent
-# pendant le build ne sert à rien (et bootc container lint le signale).
-rm -rf /run/dnf /run/sddm
-
 # Garde-fous : échoue au build si un élément manque.
 test -x /usr/bin/gamescope-session-plus
 test -x /usr/bin/steamos-session-select

@@ -19,9 +19,6 @@ dnf5 -y install --enable-repo=terra lact
 # Éteint par défaut : on le force même si une règle preset l'activait.
 systemctl disable lactd.service
 
-# /run est un tmpfs vide au boot (voir 20-gamemode.sh).
-rm -rf /run/dnf
-
 # Garde-fous.
 test -x /usr/bin/lact
 test "$(systemctl is-enabled lactd.service)" = disabled

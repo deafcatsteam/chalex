@@ -25,3 +25,8 @@ cp -avf "/ctx/system_files"/. /
 /ctx/40-gpu-lact.sh   # GPU : LACT installé, éteint par défaut
 /ctx/50-cpu-undervolt.sh  # CPU : intel-undervolt installé, éteint (OPTIONNEL, RISQUÉ)
 /ctx/60-emulation.sh      # émulation : RetroDECK au premier démarrage
+
+# Nettoyage commun, une seule fois pour toutes les étapes : /run est un tmpfs
+# vide au boot, ce que dnf (/run/dnf) et le paquet sddm (/run/sddm) y laissent
+# pendant le build ne sert à rien, et bootc container lint le signale.
+rm -rf /run/dnf /run/sddm

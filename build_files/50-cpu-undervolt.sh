@@ -25,9 +25,6 @@ dnf5 -y install intel-undervolt
 # Éteints par défaut (le paquet ne les active pas, on le garantit).
 systemctl disable intel-undervolt.service intel-undervolt-loop.service
 
-# /run est un tmpfs vide au boot (voir 20-gamemode.sh).
-rm -rf /run/dnf
-
 # Garde-fous.
 test -x /usr/bin/intel-undervolt
 test "$(systemctl is-enabled intel-undervolt.service)" = disabled

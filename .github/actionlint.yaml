@@ -1,0 +1,6 @@
+# Configuration actionlint.
+self-hosted-runner:
+  # « ubuntu-26.04 » est un runner GitHub hébergé valide (le build du
+  # 2026-12-17 a tourné dessus), mais absent de la liste interne d'actionlint 1.7.12.
+  labels:
+    - ubuntu-26.04

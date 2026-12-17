@@ -1,0 +1,67 @@
+---
+# Lint du dépôt à chaque push et pull request : lance `just lint`, la même
+# recette qu'en local (actionlint, hadolint, shellcheck, yamllint, just).
+# Rapide (~1 min) : détecte les erreurs avant le build complet de l'image (~20 min).
+name: Lint
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Versions épinglées des linters ; à monter ensemble avec les sha256 ci-dessous.
+  ACTIONLINT_VERSION: "1.7.12"
+  HADOLINT_VERSION: "2.16.1"
+  # sha256 du binaire hadolint-linux-x86_64 v2.16.1, relevé le 2026-12-17
+  # (la release ne publie pas de fichier de somme sous ce nom).
+  HADOLINT_SHA256: "a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244"
+
+jobs:
+  lint:
+    name: just lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4.0.0
+
+      # Sur les runners GitHub, l'utilisateur n'est pas root : sudo est requis ici.
+      - name: Install shellcheck and yamllint
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck yamllint
+
+      - name: Install actionlint (checksum verified)
+        run: |
+          set -euo pipefail
+          base="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}"
+          tarball="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "${base}/${tarball}"
+          curl -fsSL "${base}/actionlint_${ACTIONLINT_VERSION}_checksums.txt" | grep " ${tarball}\$" | sha256sum -c -
+          tar xzf "${tarball}" actionlint
+          sudo install -m755 actionlint /usr/local/bin/actionlint
+
+      - name: Install hadolint (checksum verified)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          echo "${HADOLINT_SHA256}  hadolint" | sha256sum -c -
+          sudo install -m755 hadolint /usr/local/bin/hadolint
+
+      - name: Lint
+        run: just lint

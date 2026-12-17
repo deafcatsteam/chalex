@@ -1,0 +1,14 @@
+# Configuration yamllint du dépôt (utilisée par `just lint` et la CI).
+extends: default
+rules:
+  # Les workflows ont des lignes longues (SHA épinglés, expressions) : pas de limite.
+  line-length: disable
+  # Les workflows GitHub n'ont pas de « --- » en tête.
+  document-start: disable
+  # « on: » est une clé GitHub Actions, pas un booléen.
+  truthy:
+    check-keys: false
+  # Commentaires du template amont : style toléré, pas une erreur.
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable

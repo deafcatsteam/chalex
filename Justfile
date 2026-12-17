@@ -435,17 +435,29 @@ spawn-vm rebuild="0" type="qcow2" ram="6G":
       --vsock=false --pass-ssh-key=false \
       -i ./output/**/*.{{ type }}
 
-# Runs shell check on all Bash scripts
+# Lint complet du dépôt : la CI (.github/workflows/lint.yml) lance cette même recette.
+# Outils requis : actionlint, hadolint, shellcheck, yamllint.
 lint:
     #!/usr/bin/env bash
-    set -eoux pipefail
-    # Check if shellcheck is installed
-    if ! command -v shellcheck &> /dev/null; then
-        echo "shellcheck could not be found. Please install it."
-        exit 1
-    fi
-    # Run shellcheck on all Bash scripts
-    find . -iname "*.sh" -type f -exec shellcheck "{}" ';'
+    set -euo pipefail
+    for tool in actionlint hadolint shellcheck yamllint; do
+        command -v "$tool" >/dev/null || { echo "Outil manquant : $tool"; exit 1; }
+    done
+    rc=0
+    # Workflows GitHub Actions (syntaxe, expressions, scripts run: via shellcheck).
+    # Seuil shellcheck « warning » : les « info » SC2086 du template amont sont tolérées.
+    echo "== actionlint"; SHELLCHECK_OPTS="-S warning" actionlint || rc=1
+    # Containerfile (bonnes pratiques de build OCI)
+    echo "== hadolint";   hadolint Containerfile || rc=1
+    # Scripts de build et scripts installés dans l'image
+    echo "== shellcheck"
+    mapfile -t scripts < <(git ls-files '*.sh')
+    if (( ${#scripts[@]} )); then shellcheck "${scripts[@]}" || rc=1; fi
+    # Tous les YAML suivis par git (config : .yamllint)
+    echo "== yamllint";   git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint --strict || rc=1
+    # Syntaxe des fichiers Just
+    echo "== just";       just check >/dev/null || rc=1
+    exit "$rc"
 
 # Runs shfmt on all Bash scripts
 format:

@@ -15,10 +15,16 @@ sed -i \
     -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Chalex"/' \
     -e 's/^LOGO=.*/LOGO=chalex-logo/' \
     -e 's/^ANSI_COLOR=.*/ANSI_COLOR="0;38;2;127;163;122"/' \
+    -e 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="chalex"/' \
     /usr/lib/os-release
 # Garde-fou : échoue au build si un sed n'a rien trouvé (format amont changé).
 grep -qx 'PRETTY_NAME="Chalex"' /usr/lib/os-release
 grep -qx 'LOGO=chalex-logo' /usr/lib/os-release
+# DEFAULT_HOSTNAME : nom réseau de repli de systemd quand /etc/hostname
+# n'existe pas (os-release(5)). L'installateur n'en écrit pas : sans ça la
+# console s'appelle « bazzite » (constaté en VM). Un nom choisi à la main
+# (hostnamectl set-hostname) écrit /etc/hostname et reste prioritaire.
+grep -qx 'DEFAULT_HOSTNAME="chalex"' /usr/lib/os-release
 
 # Page « À propos » de KDE (Paramètres système). LogoPath en PNG, comme Bazzite.
 sed -i \

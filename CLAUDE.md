@@ -46,8 +46,15 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   configuré (zstd, min(RAM/2, 16 Go)).
 - Gestionnaire de connexion de la base : `plasma-login-manager` (`plasmalogin.service`).
   Le Game Mode le retire et installe `sddm`, `gamescope-session-steam` et
-  `steamos-manager` (dépôt Terra, désactivé par défaut : activé le temps du dnf).
-  `holo.conf` laisse `steamos-manager` piloter SDDM ; bascule via `steamosctl`.
+  `steamos-manager-powerstation` (dépôt Terra, désactivé par défaut : activé le
+  temps du dnf). `holo.conf` laisse steamos-manager piloter SDDM ; bascule via `steamosctl`.
+- steamos-manager : prendre `steamos-manager-powerstation` (fork OGC, celui de
+  Bazzite Deck), pas `steamos-manager` de Terra. Ce dernier n'a pas de module
+  SELinux : le démon tourne en `init_t`, se voit refuser tracefs et plante.
+  Constaté en VM (QEMU) le 2026-12-18 : le filet de sécurité du Game Mode
+  restait figé. `platform.toml` doit avoir `[session] desktop = "plasma.desktop"`.
+- Premier démarrage après installation : `bazzite-hardware-setup` ajoute
+  `bluetooth.disable_ertm=1` puis redémarre (normal, derrière le logo Plymouth).
 - `ujust` : le justfile Bazzite importe `/usr/share/ublue-os/just/60-custom.just`.
 - `/root` est un lien vers `var/roothome` ; `/etc` est fusionné à 3 voies aux mises à jour.
 - sshd de la base : `sshd_config.d/*.conf` lus en premier (première valeur lue

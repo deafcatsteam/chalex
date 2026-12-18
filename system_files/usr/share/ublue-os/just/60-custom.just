@@ -72,3 +72,7 @@ chalex-bench:
 # Comparer deux bench (par défaut les deux derniers) : écarts en %. En utilisateur.
 chalex-compare AVANT="" APRES="":
     /usr/libexec/chalex-compare {{ if AVANT == "" { "" } else { quote(AVANT) + " " + quote(APRES) } }}
+
+# État de la console : image, CPU (cœurs, iGPU HD/UHD 630), mitigations, undervolt, dernier bench
+chalex-status:
+    /usr/libexec/chalex-status

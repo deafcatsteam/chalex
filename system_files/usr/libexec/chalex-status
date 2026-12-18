@@ -1,0 +1,68 @@
+#!/usr/bin/bash
+# Chalex — état de la console en un écran : image, CPU, iGPU, GPU NVIDIA,
+# mitigations, undervolt, dernier bench. Lecture seule, en utilisateur.
+# Tout est détecté à chaque appel (rien de figé pour l'i7-7700) : après le
+# passage à l'i7-9700, le nombre de cœurs et l'iGPU changent tout seuls.
+set -euo pipefail
+
+ligne() { printf '%-14s %s\n' "$1" "$2"; }
+
+# --- Image ------------------------------------------------------------------
+img=$(rpm-ostree status --booted --json 2>/dev/null \
+  | jq -r '.deployments[0] | "\(.["container-image-reference"] // "?") (\(.version // "?"))"' \
+  || echo "?")
+ligne "Image" "$img"
+
+# --- CPU --------------------------------------------------------------------
+modele=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n1)
+coeurs=$(lscpu -p=core | grep -v '^#' | sort -u | wc -l)
+ligne "CPU" "$modele"
+ligne "" "$(/usr/libexec/chalex-cpu-id) : $coeurs cœurs, $(nproc) threads"
+
+# --- iGPU Intel (classe PCI 03xx, fabricant 8086) ---------------------------
+# HD 630 = i7-7700 (Kaby Lake) ; UHD 630 = i7-9700 (Coffee Lake).
+# Absent : iGPU coupé dans le BIOS, ou CPU sans iGPU (i7-9700F/KF).
+igpu=$(lspci -d 8086::0300 2>/dev/null; lspci -d 8086::0380 2>/dev/null)
+case "$igpu" in
+  *"UHD Graphics 630"*) ligne "iGPU" "UHD Graphics 630 (Coffee Lake)" ;;
+  *"HD Graphics 630"*)  ligne "iGPU" "HD Graphics 630 (Kaby Lake)" ;;
+  "")                   ligne "iGPU" "aucun (coupé dans le BIOS, ou CPU « F » sans iGPU)" ;;
+  *)                    ligne "iGPU" "${igpu#*: }" ;;
+esac
+
+# --- GPU NVIDIA ---------------------------------------------------------------
+if command -v nvidia-smi >/dev/null \
+  && gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader 2>/dev/null); then
+  ligne "GPU NVIDIA" "${gpu/, / — pilote }"
+else
+  ligne "GPU NVIDIA" "pilote non chargé (nvidia-smi sans réponse)"
+fi
+
+# --- Mitigations : démarrage en cours et prochain démarrage ------------------
+# /proc/cmdline = maintenant ; rpm-ostree kargs = au prochain démarrage
+# (diffère si chalex-toggle-mitigations a été lancé sans redémarrer).
+actuel=protections; grep -qw 'mitigations=off' /proc/cmdline && actuel="OFF (mitigations=off)"
+suivant=protections; rpm-ostree kargs 2>/dev/null | grep -qw 'mitigations=off' && suivant="OFF (mitigations=off)"
+ligne "Mitigations" "$actuel"
+[[ "$suivant" == "$actuel" ]] || ligne "" "au prochain démarrage : $suivant"
+vuln=$(grep -l '^Vulnerable' /sys/devices/system/cpu/vulnerabilities/* 2>/dev/null \
+  | xargs -r -n1 basename | paste -sd' ' || true)
+[[ -z "$vuln" ]] || ligne "" "failles non protégées : $vuln"
+
+# --- Undervolt ----------------------------------------------------------------
+if systemctl is-enabled --quiet intel-undervolt.service 2>/dev/null; then
+  profil=$(sed -n 's/^# chalex-profil: //p' /etc/intel-undervolt.conf 2>/dev/null)
+  ligne "Undervolt" "activé, profil ${profil:-inconnu}"
+else
+  ligne "Undervolt" "désactivé"
+fi
+
+# --- Dernier bench ----------------------------------------------------------
+# Dossier absent tant qu'aucun bench n'a tourné : find échoue, d'où || true.
+dernier=$(find "${XDG_DATA_HOME:-$HOME/.local/share}/chalex/bench" -maxdepth 1 \
+  -name '*.txt' 2>/dev/null | sort | tail -n1 || true)
+if [[ -n "$dernier" ]]; then
+  ligne "Dernier bench" "$(basename "$dernier")"
+else
+  ligne "Dernier bench" "aucun (ujust chalex-bench)"
+fi

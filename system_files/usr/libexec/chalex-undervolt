@@ -1,0 +1,65 @@
+#!/usr/bin/bash
+# Chalex — undervolt par profil de CPU. OPTIONNEL, RISQUÉ (voir
+# build_files/50-cpu-undervolt.sh). Éteint par défaut.
+#   activer    : copie le profil du CPU détecté dans /etc/intel-undervolt.conf
+#                (sauf si un profil de ce CPU y est déjà, valeurs calibrées
+#                gardées) et active intel-undervolt.service.
+#   desactiver : coupe les services ; les décalages restent dans le CPU
+#                jusqu'au prochain redémarrage.
+#   statut     : CPU détecté, profil en place, état du service.
+#   verifier   : utilisé au démarrage par le service (ExecStartPre) : échoue
+#                si le profil en place n'est pas celui du CPU présent.
+# Profils : /usr/share/chalex/undervolt/<cpu>.conf (cpu = chalex-cpu-id).
+set -euo pipefail
+
+# Variables CHALEX_* : réservées au test (tests/chalex-undervolt.sh).
+CONF=${CHALEX_UNDERVOLT_CONF:-/etc/intel-undervolt.conf}
+PROFILS=${CHALEX_UNDERVOLT_PROFILS:-/usr/share/chalex/undervolt}
+CPU=${CHALEX_CPU:-$(/usr/libexec/chalex-cpu-id)}
+ACTION=${1:-statut}
+
+profil_en_place() { sed -n 's/^# chalex-profil: //p' "$CONF" 2>/dev/null | head -n1; }
+
+case "$ACTION" in
+  verifier)
+    en_place=$(profil_en_place)
+    if [[ "$en_place" != "$CPU" ]]; then
+      echo "Undervolt NON appliqué : profil « ${en_place:-aucun} » pour un CPU « $CPU »." >&2
+      echo "Relancer : ujust chalex-undervolt activer" >&2
+      exit 1
+    fi
+    ;;
+  activer)
+    [[ $EUID -eq 0 || -n "${CHALEX_UNDERVOLT_CONF:-}" ]] || { echo "À lancer en root." >&2; exit 1; }
+    if [[ ! -f "$PROFILS/$CPU.conf" ]]; then
+      echo "Pas de profil pour « $CPU » dans $PROFILS : undervolt non activé." >&2
+      exit 1
+    fi
+    en_place=$(profil_en_place)
+    if [[ "$en_place" == "$CPU" ]]; then
+      echo "Profil $CPU déjà en place : valeurs actuelles gardées."
+    else
+      # Ancien réglage (autre CPU ou fichier sans profil) gardé à côté.
+      [[ -f "$CONF" ]] && cp -a "$CONF" "$CONF.${en_place:-sans-profil}.bak"
+      cp "$PROFILS/$CPU.conf" "$CONF"
+      echo "Profil $CPU copié dans $CONF (décalages à 0 : à calibrer)."
+    fi
+    systemctl enable --now intel-undervolt.service
+    echo "Undervolt activé. Vérifier d'abord : ujust chalex-undervolt-test"
+    ;;
+  desactiver)
+    [[ $EUID -eq 0 || -n "${CHALEX_UNDERVOLT_CONF:-}" ]] || { echo "À lancer en root." >&2; exit 1; }
+    systemctl disable --now intel-undervolt.service intel-undervolt-loop.service
+    echo "Undervolt désactivé. Décalages actuels effacés au prochain redémarrage."
+    ;;
+  statut)
+    echo "CPU détecté      : $CPU"
+    echo "Profil disponible: $([[ -f "$PROFILS/$CPU.conf" ]] && echo oui || echo non)"
+    echo "Profil en place  : $(profil_en_place || true)"
+    echo "Service          : $(systemctl is-enabled intel-undervolt.service 2>/dev/null || true)"
+    ;;
+  *)
+    echo "Usage : $0 activer|desactiver|statut" >&2
+    exit 1
+    ;;
+esac

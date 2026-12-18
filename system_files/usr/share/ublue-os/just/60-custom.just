@@ -76,3 +76,7 @@ chalex-compare AVANT="" APRES="":
 # État de la console : image, CPU (cœurs, iGPU HD/UHD 630), mitigations, undervolt, dernier bench
 chalex-status:
     /usr/libexec/chalex-status
+
+# Undervolt par profil de CPU (activer | desactiver | statut). OPTIONNEL, RISQUÉ. En root.
+chalex-undervolt ACTION="statut":
+    /usr/libexec/chalex-undervolt "{{ ACTION }}"

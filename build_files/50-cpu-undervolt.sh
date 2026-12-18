@@ -7,6 +7,10 @@
 # des décalages à 0 et le service n'est pas activé. Rien n'est appliqué tant
 # que l'utilisateur ne l'a pas décidé (voir docs/bios-msi-b250.md).
 # Test du verrou (Plundervolt, BIOS) : ujust chalex-undervolt-test.
+# Profils par CPU (/usr/share/chalex/undervolt/<cpu>.conf, i7-7700 et
+# i7-9700) : ujust chalex-undervolt activer copie celui du CPU détecté.
+# Un drop-in (intel-undervolt*.service.d/50-chalex-cpu.conf) refuse au
+# démarrage un profil fait pour un autre CPU (changement 7700 -> 9700).
 #
 # Pourquoi c'est risqué : l'outil écrit dans un registre CPU non documenté
 # (MSR 0x150, méthode issue de rétro-ingénierie, avertissement de l'auteur).
@@ -29,3 +33,8 @@ systemctl disable intel-undervolt.service intel-undervolt-loop.service
 test -x /usr/bin/intel-undervolt
 test "$(systemctl is-enabled intel-undervolt.service)" = disabled
 grep -qx "undervolt 0 'CPU' 0" /etc/intel-undervolt.conf
+# Profils et garde-fou CPU (copiés par build.sh depuis system_files/).
+test -f /usr/share/chalex/undervolt/i7-7700.conf
+test -f /usr/share/chalex/undervolt/i7-9700.conf
+grep -q 'chalex-undervolt verifier' /usr/lib/systemd/system/intel-undervolt.service.d/50-chalex-cpu.conf
+grep -q 'chalex-undervolt verifier' /usr/lib/systemd/system/intel-undervolt-loop.service.d/50-chalex-cpu.conf

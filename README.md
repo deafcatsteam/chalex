@@ -24,7 +24,8 @@ commentant sa ligne dans `build_files/build.sh`.
 | Démarrage direct dans Steam (Game Mode) — RISQUÉ | `20-gamemode.sh` | `docs/gamemode.md` |
 | Profil CPU équilibré réactif (EPP performance) | `30-cpu-tuned.sh` | — |
 | Services inutiles coupés (modem, impression…) | `31-services.sh` | — |
-| LACT, réglage du GPU (éteint par défaut) | `40-gpu-lact.sh` | `docs/gpu-970.md` |
+| LACT, réglage du GPU (éteint par défaut, profils par phase) | `40-gpu-lact.sh` | `docs/gpu-970.md`, `docs/tuto-gpu-970.md` (pas à pas) |
+| vkmark, bench GPU pour `ujust chalex-bench gpu` | `41-gpu-bench.sh` | `docs/tuto-gpu-970.md` |
 | intel-undervolt (éteint, profils par CPU) — OPTIONNEL, RISQUÉ | `50-cpu-undervolt.sh` | `docs/bios-msi-b250.md` |
 | Bench, comparaison, état CPU/iGPU (passage i7-9700) | (fichiers dans `system_files/`) | `docs/tuto-i7-9700.md` (pas à pas), `docs/cpu-coffee-lake-mod.md` |
 | RetroDECK au premier démarrage | `60-emulation.sh` | `docs/emulation.md` |
@@ -148,9 +149,10 @@ Commandes `ujust` de Chalex (`ujust --list` pour tout voir) :
 | `ujust chalex-toggle-gamemode` | Démarrer sur le Game Mode ou sur le bureau (en utilisateur, pas en root) |
 | `ujust chalex-toggle-mitigations` | Retirer/remettre les protections CPU Spectre/Meltdown — RISQUÉ |
 | `ujust chalex-toggle-lact` | Activer/couper LACT (GPU) |
+| `ujust chalex-lact-profil` | Profil LACT de la 970 (`defaut`, `phase2-oc`, `phase2-undervolt`, `statut`) — RISQUÉ |
 | `ujust chalex-status` | État : image, CPU (cœurs, iGPU HD/UHD 630), mitigations, undervolt |
-| `ujust chalex-bench` | Bench CPU de référence (~3 min), enregistré avec le nom du CPU |
-| `ujust chalex-compare` | Écarts en % entre les deux derniers bench (ou deux fichiers donnés) |
+| `ujust chalex-bench` | Bench (`cpu`, `gpu` ou `tout`) avec étiquette d'étape, ex. `ujust chalex-bench gpu phase1-entretien` |
+| `ujust chalex-compare` | Écarts en % : deux derniers bench, deux fichiers, ou `tous` (chaque bench face au premier) |
 | `ujust chalex-undervolt-test` | Tester si l'undervolt CPU est possible |
 | `ujust chalex-undervolt` | Undervolt par profil de CPU (`activer`, `desactiver`, `statut`) — RISQUÉ |
 | `ujust chalex-homeassistant` | Extinction depuis Home Assistant (`activer`, `desactiver`, `statut`) |

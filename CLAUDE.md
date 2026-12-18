@@ -86,7 +86,7 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   « bad shim signature ». libvirt active Secure Boot (clés Microsoft) avec
   `--boot uefi` : couper via `firmware.feature0.name=secure-boot,firmware.feature0.enabled=no`.
 - Émulation QEMU sans KVM (TCG) inutilisable pour tester l'installé : udev met
-  > 90 s à voir les disques → mode urgence (root verrouillé : écran figé).
+  plus de 90 s à voir les disques → mode urgence (root verrouillé : écran figé).
   Le déploiement bootc par Anaconda y prend ~3 h. Tester en KVM.
 - Nom réseau : `DEFAULT_HOSTNAME` d'os-release (repli systemd, Anaconda
   n'écrit pas `/etc/hostname`) ; Chalex le passe à `chalex`.

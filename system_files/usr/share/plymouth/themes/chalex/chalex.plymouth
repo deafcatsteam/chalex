@@ -18,20 +18,24 @@ TitleFont=Cantarell Light 36
 # Dégradé vertical noyer nuit (#1E1712) -> presque noir (#120D0A).
 BackgroundStartColor=0x1e1712
 BackgroundEndColor=0x120d0a
-# Logo un peu au-dessus du centre, spinner en dessous.
+# Logo au-dessus du centre, spinner nettement en dessous.
+# Position = (hauteur écran - hauteur image) x alignement. Avec .42/.64, le
+# spinner mordait sur le bas du logo (284 px) dès que l'écran fait moins de
+# ~1000 px de haut (constaté en VM, 2026-12-18). Avec .38/.75 : 60 px d'écart
+# à 768 px, 176 px à 1080 px (et en 4K, Plymouth double l'échelle : idem 1080).
 WatermarkHorizontalAlignment=.5
-WatermarkVerticalAlignment=.42
+WatermarkVerticalAlignment=.38
 HorizontalAlignment=.5
-VerticalAlignment=.64
-# Champ de mot de passe sous le logo.
+VerticalAlignment=.75
+# Champ de mot de passe sous le logo, à la place du spinner.
 DialogHorizontalAlignment=.5
-DialogVerticalAlignment=.64
+DialogVerticalAlignment=.75
 # Titre des modes « mise à jour » sous le logo (le sous-titre suit le titre).
 TitleHorizontalAlignment=.5
-TitleVerticalAlignment=.64
+TitleVerticalAlignment=.75
 # Barre de progression fine, sauge sur chêne foncé.
 ProgressBarHorizontalAlignment=.5
-ProgressBarVerticalAlignment=.72
+ProgressBarVerticalAlignment=.85
 ProgressBarWidth=480
 ProgressBarHeight=6
 ProgressBarBackgroundColor=0x4a3426

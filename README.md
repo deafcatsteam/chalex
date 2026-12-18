@@ -26,7 +26,7 @@ commentant sa ligne dans `build_files/build.sh`.
 | Services inutiles coupés (modem, impression…) | `31-services.sh` | — |
 | LACT, réglage du GPU (éteint par défaut) | `40-gpu-lact.sh` | `docs/gpu-970.md` |
 | intel-undervolt (éteint, profils par CPU) — OPTIONNEL, RISQUÉ | `50-cpu-undervolt.sh` | `docs/bios-msi-b250.md` |
-| Bench, comparaison, état CPU/iGPU (passage i7-9700) | (fichiers dans `system_files/`) | `docs/cpu-coffee-lake-mod.md` |
+| Bench, comparaison, état CPU/iGPU (passage i7-9700) | (fichiers dans `system_files/`) | `docs/tuto-i7-9700.md` (pas à pas), `docs/cpu-coffee-lake-mod.md` |
 | RetroDECK au premier démarrage | `60-emulation.sh` | `docs/emulation.md` |
 | Wake-on-LAN + extinction depuis Home Assistant | (fichiers dans `system_files/`) | `docs/homeassistant.md` |
 

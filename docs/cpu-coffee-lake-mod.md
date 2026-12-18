@@ -1,5 +1,8 @@
 # Passage à l'i7-9700 sur la B250M PRO-VDH (mod Coffee Lake)
 
+> Version liste à cocher, dans l'ordre : **`docs/tuto-i7-9700.md`**.
+> Ce fichier-ci donne le détail et les sources de chaque étape.
+
 **RISQUÉ, non officiel, non testé sur cette console.** Intel ne prend pas en
 charge les CPU Coffee Lake (8e/9e gén.) sur les chipsets 100/200 comme le B250.
 Le mod passe par un BIOS modifié (outil CoffeeTime), parfois une modification

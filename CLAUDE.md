@@ -96,4 +96,13 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   un profil d'un autre CPU est refusé au démarrage (drop-in ExecStartPre).
   CoffeeTime sur BIOS MSI : 8 threads max (fil Win-Raid). i7-9700 sur
   B250M PRO-VDH : aucun résultat publié trouvé (2026-12-18).
+- Bench GPU : vkmark (dépôt Fedora, `41-gpu-bench.sh`) en `--winsys headless`
+  (hors écran, sans vsync), carte choisie par UUID Vulkan (vendeur 0x10de).
+  Testé dans l'image avec llvmpipe, pas encore sur la 970.
+- LACT 0.10.1 : identifiant de carte = `PCI_ID-PCI_SUBSYS_ID-PCI_SLOT_NAME`
+  du `uevent` (code `GpuController::build_id`) ; profils dans `profiles:`,
+  choix par `current_profile` (LACT relit le fichier). TechPowerUp (nvflash,
+  BIOS Tweaker, base VBIOS) refuse les accès automatisés : rien vérifié là.
+- Ubuntu 26.04 (runner CI) utilise uutils coreutils : `join -t=` n'y sort
+  rien. Préférer awk dans les scripts testés en CI.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

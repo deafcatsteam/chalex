@@ -72,4 +72,22 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   épinglé) + titanoboa. Build CI réussi (run 50195424741, ISO ~8,8 Go, image
   installée : `ghcr.io/deafcatsteam/chalex:latest`). `disk_config/iso.toml` et
   `just build-iso` ne marchent donc pas pour Chalex.
+- Test ISO complet (2026-12-18, image 4477aff) : installation par l'ISO puis
+  démarrage en VM KVM (libvirt, Ubuntu) OK. Bureau Plasma, `steamos-manager`
+  actif, filet de sécurité Game Mode → bureau validé (`short_session_recover`
+  → `steamosctl switch-to-desktop-mode`), `rpm-ostree status` sur
+  `ostree-image-signed:docker://ghcr.io/deafcatsteam/chalex:latest`. Seules
+  unités en échec : `nvidia-cdi-refresh` (normal sans carte NVIDIA).
+- Installation produite par l'ISO : Btrfs (sous-volumes root/home/var), `/boot`
+  en ext4, ESP en vfat, menu GRUB masqué (timeout 0). Anaconda recopie les
+  kargs du live dans le système installé. L'ISO met en file l'enrôlement MOK
+  (`mokutil --import /usr/share/ublue-os/sb_pubkey.der`, mot de passe `universalblue`).
+- Secure Boot : noyau signé Universal Blue. Sans MOK enrôlée, GRUB affiche
+  « bad shim signature ». libvirt active Secure Boot (clés Microsoft) avec
+  `--boot uefi` : couper via `firmware.feature0.name=secure-boot,firmware.feature0.enabled=no`.
+- Émulation QEMU sans KVM (TCG) inutilisable pour tester l'installé : udev met
+  > 90 s à voir les disques → mode urgence (root verrouillé : écran figé).
+  Le déploiement bootc par Anaconda y prend ~3 h. Tester en KVM.
+- Nom réseau : `DEFAULT_HOSTNAME` d'os-release (repli systemd, Anaconda
+  n'écrit pas `/etc/hostname`) ; Chalex le passe à `chalex`.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

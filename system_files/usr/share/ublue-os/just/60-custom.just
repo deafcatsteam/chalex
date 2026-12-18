@@ -80,3 +80,7 @@ chalex-status:
 # Undervolt par profil de CPU (activer | desactiver | statut). OPTIONNEL, RISQUÉ. En root.
 chalex-undervolt ACTION="statut":
     /usr/libexec/chalex-undervolt "{{ ACTION }}"
+
+# Profil LACT de la GTX 970 (defaut | phase2-oc | phase2-undervolt | statut), active lactd. RISQUÉ. En root.
+chalex-lact-profil PROFIL="statut":
+    /usr/libexec/chalex-lact-profil "{{ PROFIL }}"

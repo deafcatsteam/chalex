@@ -2,11 +2,13 @@
 # Ce fichier n'est PAS lu par LACT : il ne lit que /etc/lact/config.yaml.
 # Format vérifié sur la doc officielle LACT v0.10.1 (docs/CONFIG.md).
 #
-# Mise en service (en root) :
-#   1. lact cli list-gpus        -> copier l'identifiant de la carte
-#   2. cp /etc/lact/config.yaml.exemple /etc/lact/config.yaml
-#   3. remplacer REMPLACER-PAR-ID-GPU ci-dessous par cet identifiant
-#   4. ujust chalex-toggle-lact  (active le service lactd)
+# Mise en service (en root) : ujust chalex-lact-profil <profil>
+#   copie ce fichier en /etc/lact/config.yaml s'il n'existe pas, remplace
+#   REMPLACER-PAR-ID-GPU par l'identifiant de la 970, active lactd et choisit
+#   le profil. Profils : defaut (ventilateurs seuls), phase2-oc,
+#   phase2-undervolt (voir docs/tuto-gpu-970.md, phase 2).
+# Identifiant LACT = PCI_ID-PCI_SUBSYS_ID-PCI_SLOT_NAME du fichier uevent de
+# la carte (vérifié dans le code LACT v0.10.1, GpuController::build_id).
 # Plus simple : activer le service puis tout régler dans l'appli LACT
 # (bureau KDE), qui écrit elle-même config.yaml.
 #
@@ -57,3 +59,66 @@ gpus:
     #   0: 50
     # mem_clock_offsets:
     #   0: 100
+
+# --- Profils par phase (docs/tuto-gpu-970.md) ---------------------------------
+# Un profil remplace entièrement le bloc « gpus » ci-dessus (même format) :
+# la courbe des ventilateurs y est donc répétée. Sans profil choisi
+# (current_profile absent), LACT applique le bloc « gpus » ci-dessus.
+# Changer de profil : ujust chalex-lact-profil <nom> (ou l'appli LACT).
+profiles:
+  # Phase 2 : overclock par paliers. RISQUÉ. Partir de 0, puis :
+  #   GPU  : +25 MHz par palier (cible indicative +150 à +200) ;
+  #   VRAM : +100 MHz par palier (cible indicative +400) ;
+  # 30 min de jeu sans artefact ni plantage entre deux paliers, puis
+  # « ujust chalex-bench gpu phase2-gpuNNN-memNNN ». Instable = palier précédent.
+  # [à vérifier] Échelle de la VRAM : sous Linux, le décalage NVIDIA est
+  # souvent compté en débit effectif (double de la valeur Windows).
+  # Comparer avec la fréquence mémoire affichée par LACT après réglage.
+  phase2-oc:
+    gpus:
+      REMPLACER-PAR-ID-GPU:
+        fan_control_enabled: true
+        fan_control_settings:
+          mode: curve
+          curve:
+            50: 0.30
+            60: 0.40
+            70: 0.60
+            80: 0.85
+            85: 1.0
+          auto_threshold: 50
+          spindown_delay_ms: 5000
+          change_threshold: 2
+        gpu_clock_offsets:
+          0: 0
+        mem_clock_offsets:
+          0: 0
+        # OPTIONNEL : relever la limite de puissance (W), dans la plage que
+        # permet la VBIOS (affichée par LACT). Au-delà, c'est la phase 3.
+        # power_cap: 160.0
+
+  # Phase 2 bis : « undervolt » sous Linux. Le pilote NVIDIA ne laisse pas
+  # régler la tension sur Maxwell [à vérifier pour nvidia_gpu_vf_curve].
+  # Méthode courante : plafonner la fréquence (max_core_clock) au palier
+  # stable trouvé, et ajouter un décalage : la carte atteint ce plafond à une
+  # tension plus basse. Min et max se règlent ensemble sur NVIDIA (doc LACT).
+  # Remplacer les valeurs ci-dessous par celles de TA carte avant d'activer.
+  phase2-undervolt:
+    gpus:
+      REMPLACER-PAR-ID-GPU:
+        fan_control_enabled: true
+        fan_control_settings:
+          mode: curve
+          curve:
+            50: 0.30
+            60: 0.40
+            70: 0.60
+            80: 0.85
+            85: 1.0
+          auto_threshold: 50
+          spindown_delay_ms: 5000
+          change_threshold: 2
+        # min_core_clock: 135
+        # max_core_clock: 1300
+        gpu_clock_offsets:
+          0: 0

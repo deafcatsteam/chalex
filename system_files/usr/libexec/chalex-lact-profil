@@ -1,0 +1,74 @@
+#!/usr/bin/bash
+# Chalex — choisir le profil LACT de la GTX 970 (docs/tuto-gpu-970.md). En root.
+#   chalex-lact-profil defaut | phase2-oc | phase2-undervolt | <autre> | statut
+# - Pas encore de /etc/lact/config.yaml : copie de config.yaml.exemple.
+# - Remplace REMPLACER-PAR-ID-GPU par l'identifiant LACT de la carte NVIDIA :
+#   PCI_ID-PCI_SUBSYS_ID-PCI_SLOT_NAME de son fichier uevent (format vérifié
+#   dans le code LACT v0.10.1, GpuController::build_id).
+# - Écrit « current_profile » dans la config (LACT relit le fichier tout seul,
+#   doc LACT CONFIG.md), « defaut » le retire (= bloc gpus principal).
+# - Active lactd s'il ne l'est pas.
+# Les valeurs d'OC/undervolt se règlent dans le fichier ou l'appli LACT.
+set -euo pipefail
+
+# Variables CHALEX_* : réservées au test (tests/chalex-lact-profil.sh).
+CONF=${CHALEX_LACT_CONF:-/etc/lact/config.yaml}
+EXEMPLE=${CHALEX_LACT_EXEMPLE:-/etc/lact/config.yaml.exemple}
+PCI=${CHALEX_PCI:-/sys/bus/pci/devices}
+PROFIL=${1:-statut}
+
+if [[ $EUID -ne 0 && -z "${CHALEX_LACT_CONF:-}" ]]; then
+  echo "À lancer en root." >&2
+  exit 1
+fi
+
+# Identifiant LACT de la première carte graphique NVIDIA (classe 0x0300xx).
+id_gpu() {
+  local d
+  for d in "$PCI"/*; do
+    [[ "$(cat "$d/vendor" 2>/dev/null)" == 0x10de ]] || continue
+    [[ "$(cat "$d/class" 2>/dev/null)" == 0x0300* ]] || continue
+    # shellcheck disable=SC1091  # uevent = lignes CLÉ=VALEUR du noyau
+    ( . "$d/uevent" && echo "${PCI_ID}-${PCI_SUBSYS_ID}-${PCI_SLOT_NAME}" )
+    return 0
+  done
+  return 1
+}
+
+if [[ "$PROFIL" == statut ]]; then
+  echo "Carte  : $(id_gpu || echo 'aucune carte NVIDIA trouvée')"
+  echo "lactd  : $(systemctl is-active lactd.service 2>/dev/null || true)"
+  echo "Profil : $(sed -n 's/^current_profile: //p' "$CONF" 2>/dev/null | grep . || echo defaut)"
+  exit 0
+fi
+
+[[ "$PROFIL" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Nom de profil invalide : $PROFIL" >&2; exit 1; }
+
+if [[ ! -f "$CONF" ]]; then
+  cp "$EXEMPLE" "$CONF"
+  echo "Config créée depuis l'exemple : $CONF"
+fi
+if grep -q 'REMPLACER-PAR-ID-GPU' "$CONF"; then
+  id=$(id_gpu) || { echo "Aucune carte NVIDIA trouvée : identifiant non rempli." >&2; exit 1; }
+  sed -i "s|REMPLACER-PAR-ID-GPU|$id|g" "$CONF"
+  echo "Identifiant de la carte : $id"
+fi
+
+if [[ "$PROFIL" == defaut ]]; then
+  sed -i '/^current_profile:/d' "$CONF"
+else
+  # Le profil doit exister sous « profiles: » (2 espaces d'indentation).
+  if ! sed -n '/^profiles:/,/^[^ #]/p' "$CONF" | grep -q "^  ${PROFIL}:"; then
+    echo "Profil « $PROFIL » absent de $CONF (section profiles)." >&2
+    exit 1
+  fi
+  if grep -q '^current_profile:' "$CONF"; then
+    sed -i "s|^current_profile:.*|current_profile: $PROFIL|" "$CONF"
+  else
+    echo "current_profile: $PROFIL" >> "$CONF"
+  fi
+fi
+
+systemctl is-enabled --quiet lactd.service || systemctl enable --now lactd.service
+echo "Profil LACT : $PROFIL. Vérifier dans l'appli LACT, puis : ujust chalex-bench gpu <étape>"
+echo "Si la carte plante au démarrage : karg « lact-reset » dans GRUB (docs/gpu-970.md, section 5)."

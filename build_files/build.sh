@@ -23,6 +23,7 @@ cp -avf "/ctx/system_files"/. /
 /ctx/30-cpu-tuned.sh  # CPU : profil tuned équilibré avec EPP performance
 /ctx/31-services.sh   # désactive les services inutiles (modem, impression...)
 /ctx/40-gpu-lact.sh   # GPU : LACT installé, éteint par défaut
+/ctx/41-gpu-bench.sh  # GPU : vkmark pour ujust chalex-bench (partie GPU)
 /ctx/50-cpu-undervolt.sh  # CPU : intel-undervolt installé, éteint (OPTIONNEL, RISQUÉ)
 /ctx/60-emulation.sh      # émulation : RetroDECK au premier démarrage
 /ctx/70-signature.sh      # n'accepter que des images Chalex signées (RISQUÉ, voir le script)

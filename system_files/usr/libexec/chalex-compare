@@ -36,9 +36,11 @@ for cle in version.7z version.stress-ng; do
 done
 echo
 printf '%-26s %10s %10s %9s\n' score avant après écart
-# join : seules les clés score.* présentes dans les deux fichiers.
-join -t= <(grep '^score\.' "$1" | sort) <(grep '^score\.' "$2" | sort) \
-  | awk -F= '{
-      ecart = ($2 > 0) ? ($3 - $2) * 100 / $2 : 0
-      printf "%-26s %10s %10s %+8.1f%%\n", substr($1, 7), $2, $3, ecart
-    }'
+# Seules les clés score.* présentes dans les deux fichiers, dans l'ordre du
+# second. awk plutôt que join : le join d'uutils (Ubuntu 26.04) ignore -t=.
+awk -F= '
+  FNR == NR { if ($1 ~ /^score\./) avant[$1] = $2; next }
+  $1 ~ /^score\./ && ($1 in avant) {
+    a = avant[$1]; ecart = (a > 0) ? ($2 - a) * 100 / a : 0
+    printf "%-26s %10s %10s %+8.1f%%\n", substr($1, 7), a, $2, ecart
+  }' "$1" "$2"

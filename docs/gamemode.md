@@ -20,7 +20,8 @@ ligne dans `build_files/build.sh`). Porté de la couche deck de Bazzite
 - **SDDM** connecte automatiquement le premier compte (UID 1000).
   - L'utilisateur est écrit au boot par `chalex-autologin.service`.
   - La session par défaut vient de `/usr/lib/sddm/sddm.conf.d/holo.conf`.
-- **steamos-manager** fait la bascule : il écrit la session voulue dans
+- **steamos-manager** (paquet `steamos-manager-powerstation`, comme Bazzite
+  Deck) fait la bascule : il écrit la session voulue dans
   `/etc/sddm.conf.d/` puis ferme la session. SDDM rouvre alors l'autre mode.
 - **Session Game Mode** : `gamescope-wayland.desktop`. C'est le nom que
   steamos-manager attend ; il lance `gamescope-session-plus steam`.

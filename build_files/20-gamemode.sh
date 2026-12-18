@@ -24,16 +24,24 @@ set -ouex pipefail
 #                            seulement si l'autologin échoue. OPTIONNEL.
 #   - gamescope-session-steam (Terra) : la session Steam + steamos-session-select.
 #                            Tire gamescope-session (gamescope-session-plus).
-#   - steamos-manager      (Terra) : service D-Bus utilisé par Steam et
-#                            steamosctl pour basculer Game Mode <-> bureau.
-# Bazzite Deck prend steamos-manager-powerstation + la session ogui-steam
-# (OpenGamepadUI, utile surtout pour les portables) : non retenu ici.
+#   - steamos-manager-powerstation (Terra) : service D-Bus utilisé par Steam
+#                            et steamosctl pour basculer Game Mode <-> bureau.
+#                            Fork OpenGamingCollective, celui de Bazzite Deck
+#                            (build_files/bazzite-deck/02-install-packages.sh,
+#                            commit 90e2611). PAS le paquet « steamos-manager »
+#                            de Terra : il n'a pas de module SELinux, le démon
+#                            tourne en init_t, se voit refuser tracefs et
+#                            plante au démarrage. Le filet de sécurité
+#                            (bascule vers le bureau) restait alors bloqué
+#                            sur un écran figé (constaté en VM le 2026-12-18).
+# Bazzite Deck prend aussi la session ogui-steam (OpenGamepadUI, utile surtout
+# pour les portables) : non retenue ici.
 # Terra est désactivé par défaut dans Bazzite : on l'active pour cette commande seulement.
 dnf5 -y install --enable-repo=terra \
     sddm \
     sddm-breeze \
     gamescope-session-steam \
-    steamos-manager
+    steamos-manager-powerstation
 
 # Bazzite desktop utilise plasma-login-manager, incompatible avec SDDM
 # (un seul display-manager). Bazzite Deck le retire aussi.
@@ -44,6 +52,15 @@ dnf5 -y remove plasma-login-manager
 # script ne laisse donc aucun fichier orphelin dans l'image. Copiés après dnf
 # pour qu'aucun paquet ne les écrase (aucun ne les fournit, vérifié rpm -qf).
 cp -avf /ctx/system_files_gamemode/. /
+
+# Configuration de steamos-manager, comme 04-finalize.sh de Bazzite Deck
+# (commit 90e2611) :
+#   - chemins Fedora : les scripts hwsupport sont dans /usr/libexec ;
+#   - [session] desktop : la session ouverte par switch-to-desktop-mode.
+#     Sans elle, steamosctl ne sait pas vers quel bureau basculer.
+# Non repris : [scx] (ordonnanceur sched_ext, pas utilisé par Chalex).
+sed -i 's|/usr/lib/|/usr/libexec/|g' /usr/share/steamos-manager/platform.toml
+printf '\n[session]\ndesktop = "plasma.desktop"\n' >> /usr/share/steamos-manager/platform.toml
 
 # Services (comme 04-finalize.sh de Bazzite Deck) :
 #   - sddm : gestionnaire de connexion par défaut ;
@@ -61,5 +78,8 @@ test -x /usr/bin/gamescope-session-plus
 test -x /usr/bin/steamos-session-select
 test -x /usr/bin/steamosctl
 test -f /usr/lib/sddm/sddm.conf.d/holo.conf
+# Le scriptlet du paquet ignore l'échec de semodule (« || : ») : on vérifie.
+semodule -l | grep -qx steamos_manager
+grep -q '^desktop = "plasma.desktop"' /usr/share/steamos-manager/platform.toml
 test -f /usr/share/wayland-sessions/gamescope-wayland.desktop
 test "$(readlink -f /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/sddm.service

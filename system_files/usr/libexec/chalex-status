@@ -32,8 +32,12 @@ esac
 
 # --- GPU NVIDIA ---------------------------------------------------------------
 if command -v nvidia-smi >/dev/null \
-  && gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader 2>/dev/null); then
-  ligne "GPU NVIDIA" "${gpu/, / — pilote }"
+  && gpu=$(nvidia-smi --query-gpu=name,driver_version,memory.total,vbios_version \
+      --format=csv,noheader 2>/dev/null | head -n1); then
+  # VRAM totale : 4096 MiB d'origine, 8192 MiB après le mod 8 Go (phase 4).
+  IFS=',' read -r nom pilote vram vbios <<< "$gpu"
+  ligne "GPU NVIDIA" "$nom — pilote${pilote}"
+  ligne "" "VRAM${vram}, VBIOS${vbios}"
 else
   ligne "GPU NVIDIA" "pilote non chargé (nvidia-smi sans réponse)"
 fi

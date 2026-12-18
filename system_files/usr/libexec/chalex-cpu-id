@@ -1,0 +1,14 @@
+#!/usr/bin/bash
+# Chalex — affiche l'identifiant court du CPU (ex. « i7-7700 », « i7-9700 »).
+# Lu dans « model name » de /proc/cpuinfo, la seule source qui ne dépend
+# d'aucun outil. Sert à nommer les résultats de bench et à choisir le profil
+# d'undervolt : un i7-9700K donne « i7-9700K », distinct du i7-9700.
+# CPU hors gamme Core iX : le nom complet, réduit à [A-Za-z0-9-].
+set -euo pipefail
+modele=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n1)
+court=$(grep -oE 'i[3579]-[0-9]{4,5}[A-Z]*' <<< "$modele" || true)
+if [[ -n "$court" ]]; then
+  echo "$court"
+else
+  tr -cs 'A-Za-z0-9-' '-' <<< "$modele" | sed 's/^-//; s/-$//'
+fi

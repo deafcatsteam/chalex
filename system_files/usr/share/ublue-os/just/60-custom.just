@@ -64,3 +64,7 @@ chalex-undervolt-test:
 # Home Assistant : extinction par SSH (activer "<clé>" | desactiver | statut). En root.
 chalex-homeassistant ACTION="statut" CLE="":
     /usr/libexec/chalex-homeassistant "{{ ACTION }}" "{{ CLE }}"
+
+# Bench CPU de référence (7-Zip + stress-ng, ~3 min), enregistré avec le nom du CPU. En utilisateur.
+chalex-bench:
+    /usr/libexec/chalex-bench

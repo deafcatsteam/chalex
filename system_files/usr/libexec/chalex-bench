@@ -1,0 +1,73 @@
+#!/usr/bin/bash
+# Chalex — bench CPU de référence, pour comparer avant/après un changement
+# (i7-7700 -> i7-9700, mitigations=off, undervolt). En utilisateur normal.
+#
+# Mesures (outils déjà dans l'image Bazzite, rien à installer) :
+#   - 7z b : bench de compression intégré de 7-Zip, note « Tot » en MIPS,
+#     sur 1 thread puis sur tous. Dictionnaire fixé (-md25 = 32 Mo) : par
+#     défaut 7z l'adapte au nombre de threads, les notes ne seraient plus
+#     comparables entre un 4c/8t et un 8c/8t.
+#   - stress-ng --cpu : bogo-ops/s (temps réel), 1 thread puis tous.
+# Plus grand = meilleur pour toutes les mesures.
+#
+# Résultat : un fichier texte « clé=valeur » dans ~/.local/share/chalex/bench/
+# (dans /var/home : survit aux mises à jour et au changement de CPU).
+# Les clés « score.* » sont celles que compare « ujust chalex-compare ».
+#
+# Conditions : fermer Steam et les jeux, laisser la console au repos.
+# Durée : ~4 × 30 s de stress-ng + 2 × 7z, environ 3 min.
+set -euo pipefail
+
+# Durée de chaque passe stress-ng (s). Variable réservée aux tests rapides :
+# ne la change pas entre deux bench à comparer.
+DUREE=${CHALEX_BENCH_DUREE:-30}
+DOSSIER="${XDG_DATA_HOME:-$HOME/.local/share}/chalex/bench"
+mkdir -p "$DOSSIER"
+
+cpu=$(/usr/libexec/chalex-cpu-id)
+threads=$(nproc)
+mitig=defaut
+grep -qw 'mitigations=off' /proc/cmdline && mitig=off
+fichier="$DOSSIER/$(date +%Y%m%d-%H%M%S)_${cpu}_mitigations-${mitig}.txt"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# 7z b : la dernière ligne « Tot: » se termine par la note globale (MIPS).
+note_7z() {
+  7z b -md25 "-mmt$1" > "$tmp/7z.txt"
+  awk '/^Tot:/ { print $NF }' "$tmp/7z.txt"
+}
+# stress-ng : bogo-ops/s en temps réel, lu dans le rapport YAML.
+note_stress() {
+  stress-ng --cpu "$1" --cpu-method all --timeout "${DUREE}s" --metrics \
+    --yaml "$tmp/s.yaml" > /dev/null 2>&1
+  awk '/bogo-ops-per-second-real-time:/ { printf "%.0f\n", $2; exit }' "$tmp/s.yaml"
+}
+
+echo "Bench Chalex sur $cpu ($threads threads, mitigations $mitig)…"
+echo "1/4 7-Zip, 1 thread";        z1=$(note_7z 1)
+echo "2/4 7-Zip, $threads threads"; zn=$(note_7z "$threads")
+echo "3/4 stress-ng, 1 thread";     s1=$(note_stress 1)
+echo "4/4 stress-ng, $threads threads"; sn=$(note_stress "$threads")
+for v in "$z1" "$zn" "$s1" "$sn"; do
+  [[ "$v" =~ ^[0-9]+$ ]] || { echo "ERREUR : mesure illisible ($v)" >&2; exit 1; }
+done
+
+# Contexte : de quoi expliquer un écart (noyau, versions d'outils, karg).
+cat > "$fichier" <<FIN
+date=$(date --iso-8601=seconds)
+cpu=$cpu
+cpu.modele=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n1)
+cpu.coeurs=$(lscpu -p=core | grep -v '^#' | sort -u | wc -l)
+cpu.threads=$threads
+mitigations=$mitig
+noyau=$(uname -r)
+version.7z=$(7z | awk 'NF { print $2; exit }')
+version.stress-ng=$(stress-ng --version | awk '{ print $3; exit }')
+score.7z-1t-mips=$z1
+score.7z-all-mips=$zn
+score.stressng-1t-bogops=$s1
+score.stressng-all-bogops=$sn
+FIN
+cat "$fichier"
+echo "Enregistré : $fichier"

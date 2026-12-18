@@ -92,10 +92,12 @@ Au démarrage : écran de boot Chalex, puis Steam en Game Mode. Au premier
 démarrage avec réseau, RetroDECK s'installe tout seul en arrière-plan
 (plusieurs Go).
 
-> **Signature** : l'image est signée avec cosign par GitHub Actions, mais la
-> console ne vérifie pas encore cette signature. La politique de Bazzite
-> n'impose une signature qu'aux images `ghcr.io/ublue-os`. La vérification
-> sera ajoutée à l'image quand la clé publique `cosign.pub` sera dans le dépôt.
+> **Signature** : l'image est signée avec cosign par GitHub Actions, et la
+> console refuse toute image `ghcr.io/deafcatsteam/chalex` non signée par la
+> clé `cosign.pub` du dépôt (`build_files/70-signature.sh`). Si un build
+> échoue à l'étape de signature, `bootc upgrade` refuse la nouvelle image et la
+> console reste sur l'ancienne. **Ne pas perdre `cosign.key`** : sans elle,
+> plus de mise à jour possible sans éditer `/etc/containers/policy.json` à la main.
 
 ### 3. Secure Boot : enrôler la clé du pilote NVIDIA
 

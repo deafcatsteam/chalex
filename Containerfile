@@ -9,6 +9,8 @@
 FROM scratch AS ctx
 COPY build_files /
 COPY system_files /system_files
+# Clé publique cosign, installée par build_files/70-signature.sh.
+COPY cosign.pub /cosign.pub
 # Fichiers du Game Mode, copiés seulement par build_files/20-gamemode.sh.
 COPY system_files_gamemode /system_files_gamemode
 

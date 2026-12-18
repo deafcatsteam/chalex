@@ -54,6 +54,9 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   gagne) ; par défaut `PasswordAuthentication yes`, `PermitRootLogin prohibit-password`.
 - `bootc container lint` sain = « Checks passed: 14 ».
 - Signature : `build.yml` pousse sur GHCR **avant** de signer (sans `SIGNING_SECRET`,
-  image publiée non signée, job en échec). La console ne vérifie pas encore la
-  signature de Chalex (`policy.json` accepte docker par défaut) : en attente de `cosign.pub`.
+  image publiée non signée, job en échec). La console vérifie la signature via
+  `70-signature.sh` (entrée `sigstoreSigned` dans `policy.json`, modèle de l'entrée
+  `ghcr.io/ublue-os` de Bazzite). bootc applique `policy.json` même sans
+  `--enforce-container-sigpolicy` (code ostree-ext : `ContainerPolicyAllowInsecure`).
+  Testé avec skopeo : image non signée refusée.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

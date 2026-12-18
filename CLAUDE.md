@@ -60,4 +60,9 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   `--enforce-container-sigpolicy` (code ostree-ext : `ContainerPolicyAllowInsecure`).
   Testé avec skopeo : image signée (build a1121ad) acceptée, image non signée
   ou mauvaise clé refusées.
+- ISO : bootc-image-builder refuse les dérivées de Bazzite (« bazzite-45 »
+  inconnu). `build-disk.yml` reprend `installer/` de ublue-os/bazzite (commit
+  épinglé) + titanoboa. Build CI réussi (run 50195424741, ISO ~8,8 Go, image
+  installée : `ghcr.io/deafcatsteam/chalex:latest`). `disk_config/iso.toml` et
+  `just build-iso` ne marchent donc pas pour Chalex.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

@@ -25,7 +25,8 @@ commentant sa ligne dans `build_files/build.sh`.
 | Profil CPU équilibré réactif (EPP performance) | `30-cpu-tuned.sh` | — |
 | Services inutiles coupés (modem, impression…) | `31-services.sh` | — |
 | LACT, réglage du GPU (éteint par défaut) | `40-gpu-lact.sh` | `docs/gpu-970.md` |
-| intel-undervolt (éteint) — OPTIONNEL, RISQUÉ | `50-cpu-undervolt.sh` | `docs/bios-msi-b250.md` |
+| intel-undervolt (éteint, profils par CPU) — OPTIONNEL, RISQUÉ | `50-cpu-undervolt.sh` | `docs/bios-msi-b250.md` |
+| Bench, comparaison, état CPU/iGPU (passage i7-9700) | (fichiers dans `system_files/`) | `docs/cpu-coffee-lake-mod.md` |
 | RetroDECK au premier démarrage | `60-emulation.sh` | `docs/emulation.md` |
 | Wake-on-LAN + extinction depuis Home Assistant | (fichiers dans `system_files/`) | `docs/homeassistant.md` |
 
@@ -147,7 +148,11 @@ Commandes `ujust` de Chalex (`ujust --list` pour tout voir) :
 | `ujust chalex-toggle-gamemode` | Démarrer sur le Game Mode ou sur le bureau (en utilisateur, pas en root) |
 | `ujust chalex-toggle-mitigations` | Retirer/remettre les protections CPU Spectre/Meltdown — RISQUÉ |
 | `ujust chalex-toggle-lact` | Activer/couper LACT (GPU) |
+| `ujust chalex-status` | État : image, CPU (cœurs, iGPU HD/UHD 630), mitigations, undervolt |
+| `ujust chalex-bench` | Bench CPU de référence (~3 min), enregistré avec le nom du CPU |
+| `ujust chalex-compare` | Écarts en % entre les deux derniers bench (ou deux fichiers donnés) |
 | `ujust chalex-undervolt-test` | Tester si l'undervolt CPU est possible |
+| `ujust chalex-undervolt` | Undervolt par profil de CPU (`activer`, `desactiver`, `statut`) — RISQUÉ |
 | `ujust chalex-homeassistant` | Extinction depuis Home Assistant (`activer`, `desactiver`, `statut`) |
 
 ## Retour arrière (rollback)

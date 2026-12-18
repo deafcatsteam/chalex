@@ -18,6 +18,16 @@ out=$(XDG_DATA_HOME="$tmp" system_files/usr/libexec/chalex-compare)
 grep -qE '^7z-all-mips +20000 +31000 +\+55\.0%$' <<< "$out"
 grep -qE '^stressng-1t-bogops +2000 +1900 +-5\.0%$' <<< "$out"
 grep -q 'ATTENTION : version.stress-ng a changé' <<< "$out"
+# Mode « tous » : chaque bench comparé au premier, mesures GPU comprises.
+printf 'etiquette=phase1-entretien\ngpu.vbios=84.04.36.00.F1\nscore.vkmark=5000\nmesure.gpu-temp-max-c=68\n' \
+  > "$d/20261220-100000_i7-9700_mitigations-defaut_phase1-entretien.txt"
+sed -i 's/^score.7z-all-mips=.*/&\nscore.vkmark=4000\nmesure.gpu-temp-max-c=80/' "$d/20261218-100000_i7-7700_mitigations-defaut.txt"
+out=$(XDG_DATA_HOME="$tmp" system_files/usr/libexec/chalex-compare tous)
+grep -q '^Référence : 20261218-100000_i7-7700' <<< "$out"
+grep -qE '^  vkmark +5000 +\+25\.0%$' <<< "$out"
+grep -qE '^  gpu-temp-max-c +68 +-15\.0%$' <<< "$out"
+grep -q '^  étape : phase1-entretien$' <<< "$out"
+rm "$d"/20261220-*
 # Un seul bench : erreur explicite, pas de comparaison bancale.
 rm "$d"/20261219-*
 if XDG_DATA_HOME="$tmp" system_files/usr/libexec/chalex-compare 2>/dev/null; then

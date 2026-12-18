@@ -1,28 +1,57 @@
 #!/usr/bin/bash
-# Chalex — compare deux résultats de « ujust chalex-bench » : écart en %
-# de chaque score (plus grand = meilleur, donc + = gain).
-# Sans argument : les deux derniers résultats (avant, puis après).
-# Usage : chalex-compare [AVANT APRÈS]
+# Chalex — compare des résultats de « ujust chalex-bench ».
+#   chalex-compare                : les deux derniers bench (avant, après)
+#   chalex-compare AVANT APRÈS    : deux fichiers précis
+#   chalex-compare tous           : tous les bench, chacun comparé au premier
+#                                   (la référence), ex. phases 0 à 4 de la 970
+# Écart en % : clés « score.* » (plus grand = mieux, + = gain) et
+# « mesure.* » (relevés GPU : pour la température et la conso, - = mieux).
 set -euo pipefail
 
 DOSSIER="${XDG_DATA_HOME:-$HOME/.local/share}/chalex/bench"
+# Noms horodatés (AAAAMMJJ-HHMMSS_…) : l'ordre alphabétique est chronologique.
+liste() { find "$DOSSIER" -maxdepth 1 -name '*.txt' 2>/dev/null | sort; }
+val() { sed -n "s/^$2=//p" "$1"; }
+
+if [[ "${1:-}" == tous ]]; then
+  mapfile -t fichiers < <(liste)
+  if [[ ${#fichiers[@]} -lt 2 ]]; then
+    echo "Il faut au moins deux bench dans $DOSSIER (ujust chalex-bench)." >&2
+    exit 1
+  fi
+  echo "Référence : $(basename "${fichiers[0]}")"
+  # Une ligne par bench et par clé : valeur, et écart avec la référence
+  # quand elle a la même clé (un bench « gpu » n'a pas de score CPU).
+  awk -F= '
+    FNR == 1 { n++; nom = FILENAME; sub(/.*\//, "", nom); sub(/\.txt$/, "", nom); print "" ; print nom }
+    $1 == "etiquette" && $2 != "" { print "  étape : " $2 }
+    $1 ~ /^gpu\.(vbios|lact|limite-w)$/ { print "  " substr($1, 5) " : " $2 }
+    $1 ~ /^(score|mesure)\./ {
+      cle = $1; sub(/^[a-z]+\./, "", cle)
+      if (n == 1) { ref[$1] = $2; printf "  %-24s %10s\n", cle, $2; next }
+      if (($1 in ref) && ref[$1] > 0)
+        printf "  %-24s %10s  %+7.1f%%\n", cle, $2, ($2 - ref[$1]) * 100 / ref[$1]
+      else
+        printf "  %-24s %10s  (pas dans la référence)\n", cle, $2
+    }' "${fichiers[@]}"
+  exit 0
+fi
+
 if [[ $# -eq 0 ]]; then
-  # Noms horodatés (AAAAMMJJ-HHMMSS_…) : l'ordre alphabétique est chronologique.
-  mapfile -t fichiers < <(find "$DOSSIER" -maxdepth 1 -name "*.txt" 2>/dev/null | sort | tail -n2)
+  mapfile -t fichiers < <(liste | tail -n2)
   if [[ ${#fichiers[@]} -lt 2 ]]; then
     echo "Il faut au moins deux bench dans $DOSSIER (ujust chalex-bench)." >&2
     exit 1
   fi
   set -- "${fichiers[@]}"
 fi
-[[ $# -eq 2 && -f "$1" && -f "$2" ]] || { echo "Usage : $0 [AVANT APRÈS]" >&2; exit 1; }
-
-val() { sed -n "s/^$2=//p" "$1"; }
+[[ $# -eq 2 && -f "$1" && -f "$2" ]] || { echo "Usage : $0 [AVANT APRÈS | tous]" >&2; exit 1; }
 
 echo "Avant : $(basename "$1")"
 echo "Après : $(basename "$2")"
-for cle in cpu mitigations noyau version.7z version.stress-ng; do
+for cle in etiquette cpu mitigations noyau gpu.vbios gpu.lact gpu.limite-w version.7z version.stress-ng version.vkmark; do
   a=$(val "$1" "$cle"); b=$(val "$2" "$cle")
+  [[ -z "$a$b" ]] && continue
   if [[ "$a" == "$b" ]]; then
     printf '  %-18s %s\n' "$cle" "$a"
   else
@@ -30,17 +59,19 @@ for cle in cpu mitigations noyau version.7z version.stress-ng; do
   fi
 done
 # Outils de mesure différents : les notes ne sont plus strictement comparables.
-for cle in version.7z version.stress-ng; do
-  [[ "$(val "$1" "$cle")" == "$(val "$2" "$cle")" ]] \
-    || echo "  ATTENTION : $cle a changé, l'écart mélange CPU et outil."
+for cle in version.7z version.stress-ng version.vkmark; do
+  a=$(val "$1" "$cle"); b=$(val "$2" "$cle")
+  [[ -z "$a" || -z "$b" || "$a" == "$b" ]] \
+    || echo "  ATTENTION : $cle a changé, l'écart mélange matériel et outil."
 done
 echo
 printf '%-26s %10s %10s %9s\n' score avant après écart
-# Seules les clés score.* présentes dans les deux fichiers, dans l'ordre du
+# Clés score.* et mesure.* présentes dans les deux fichiers, dans l'ordre du
 # second. awk plutôt que join : le join d'uutils (Ubuntu 26.04) ignore -t=.
 awk -F= '
-  FNR == NR { if ($1 ~ /^score\./) avant[$1] = $2; next }
-  $1 ~ /^score\./ && ($1 in avant) {
+  FNR == NR { if ($1 ~ /^(score|mesure)\./) avant[$1] = $2; next }
+  $1 ~ /^(score|mesure)\./ && ($1 in avant) {
     a = avant[$1]; ecart = (a > 0) ? ($2 - a) * 100 / a : 0
-    printf "%-26s %10s %10s %+8.1f%%\n", substr($1, 7), a, $2, ecart
+    cle = $1; sub(/^[a-z]+\./, "", cle)
+    printf "%-26s %10s %10s %+8.1f%%\n", cle, a, $2, ecart
   }' "$1" "$2"

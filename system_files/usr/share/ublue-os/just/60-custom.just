@@ -69,7 +69,7 @@ chalex-homeassistant ACTION="statut" CLE="":
 chalex-bench PARTIE="tout" ETIQUETTE="":
     /usr/libexec/chalex-bench "{{ PARTIE }}" "{{ ETIQUETTE }}"
 
-# Comparer deux bench (par défaut les deux derniers) : écarts en %. En utilisateur.
+# Comparer des bench : les deux derniers, deux fichiers, ou « tous » (chacun face au premier). En utilisateur.
 chalex-compare AVANT="" APRES="":
     /usr/libexec/chalex-compare {{ if AVANT == "" { "" } else { quote(AVANT) + " " + quote(APRES) } }}
 

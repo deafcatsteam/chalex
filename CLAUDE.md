@@ -90,4 +90,10 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   Le déploiement bootc par Anaconda y prend ~3 h. Tester en KVM.
 - Nom réseau : `DEFAULT_HOSTNAME` d'os-release (repli systemd, Anaconda
   n'écrit pas `/etc/hostname`) ; Chalex le passe à `chalex`.
+- Passage prévu à l'i7-9700 (mod Coffee Lake, `docs/cpu-coffee-lake-mod.md`).
+  Rien dans l'image ne doit figer le modèle de CPU : `chalex-cpu-id` (nom court
+  lu dans /proc/cpuinfo) nomme les bench et choisit le profil d'undervolt ;
+  un profil d'un autre CPU est refusé au démarrage (drop-in ExecStartPre).
+  CoffeeTime sur BIOS MSI : 8 threads max (fil Win-Raid). i7-9700 sur
+  B250M PRO-VDH : aucun résultat publié trouvé (2026-12-18).
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

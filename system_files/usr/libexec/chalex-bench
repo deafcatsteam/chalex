@@ -1,26 +1,44 @@
 #!/usr/bin/bash
-# Chalex — bench CPU de référence, pour comparer avant/après un changement
-# (i7-7700 -> i7-9700, mitigations=off, undervolt). En utilisateur normal.
+# Chalex — bench de référence, pour comparer avant/après un changement
+# (i7-7700 -> i7-9700, mitigations=off, undervolt, phases d'optimisation de la
+# GTX 970). En utilisateur normal, depuis le bureau (Steam et jeux fermés).
+# Usage : chalex-bench [cpu|gpu|tout] [ÉTIQUETTE]
+#   ÉTIQUETTE : nom libre de l'étape (ex. phase1-entretien), dans le nom du
+#   fichier et dans le contenu. Lettres, chiffres, « - » et « _ » seulement.
 #
-# Mesures (outils déjà dans l'image Bazzite, rien à installer) :
+# Partie CPU (outils déjà dans l'image Bazzite) :
 #   - 7z b : bench de compression intégré de 7-Zip, note « Tot » en MIPS,
 #     sur 1 thread puis sur tous. Dictionnaire fixé (-md25 = 32 Mo) : par
 #     défaut 7z l'adapte au nombre de threads, les notes ne seraient plus
 #     comparables entre un 4c/8t et un 8c/8t.
 #   - stress-ng --cpu : bogo-ops/s (temps réel), 1 thread puis tous.
-# Plus grand = meilleur pour toutes les mesures.
+# Partie GPU (vkmark, build_files/41-gpu-bench.sh) :
+#   - vkmark en mode headless (hors écran, pas de vsync), 1920x1080, suite
+#     par défaut, sur la carte NVIDIA (même si l'iGPU est activé).
+#   - pendant le bench, nvidia-smi relève chaque seconde température,
+#     fréquence GPU et consommation (clés « mesure.* »).
+# Plus grand = meilleur pour les clés « score.* ».
 #
 # Résultat : un fichier texte « clé=valeur » dans ~/.local/share/chalex/bench/
 # (dans /var/home : survit aux mises à jour et au changement de CPU).
-# Les clés « score.* » sont celles que compare « ujust chalex-compare ».
-#
-# Conditions : fermer Steam et les jeux, laisser la console au repos.
-# Durée : ~4 × 30 s de stress-ng + 2 × 7z, environ 3 min.
+# Comparaison : « ujust chalex-compare » (deux derniers) ou « … tous ».
+# Durée : ~3 min pour la partie CPU, ~1 min 30 pour la partie GPU.
 set -euo pipefail
 
-# Durée de chaque passe stress-ng (s). Variable réservée aux tests rapides :
-# ne la change pas entre deux bench à comparer.
+PARTIE=${1:-tout}
+ETIQUETTE=${2:-}
+case "$PARTIE" in cpu|gpu|tout) ;; *) echo "Usage : $0 [cpu|gpu|tout] [ÉTIQUETTE]" >&2; exit 1 ;; esac
+if [[ -n "$ETIQUETTE" && ! "$ETIQUETTE" =~ ^[A-Za-z0-9_-]+$ ]]; then
+  echo "Étiquette : lettres, chiffres, « - » et « _ » seulement." >&2
+  exit 1
+fi
+
+# Variables réservées aux tests rapides : ne pas les changer entre deux bench
+# à comparer. DUREE = durée de chaque passe stress-ng (s).
 DUREE=${CHALEX_BENCH_DUREE:-30}
+# Fabricant Vulkan visé : 0x10de = NVIDIA (le test sans carte NVIDIA utilise
+# le rendu logiciel llvmpipe, 0x10005).
+VENDEUR=${CHALEX_BENCH_VENDEUR:-0x10de}
 DOSSIER="${XDG_DATA_HOME:-$HOME/.local/share}/chalex/bench"
 mkdir -p "$DOSSIER"
 
@@ -28,7 +46,7 @@ cpu=$(/usr/libexec/chalex-cpu-id)
 threads=$(nproc)
 mitig=defaut
 grep -qw 'mitigations=off' /proc/cmdline && mitig=off
-fichier="$DOSSIER/$(date +%Y%m%d-%H%M%S)_${cpu}_mitigations-${mitig}.txt"
+fichier="$DOSSIER/$(date +%Y%m%d-%H%M%S)_${cpu}_mitigations-${mitig}${ETIQUETTE:+_$ETIQUETTE}.txt"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -43,31 +61,93 @@ note_stress() {
     --yaml "$tmp/s.yaml" > /dev/null 2>&1
   awk '/bogo-ops-per-second-real-time:/ { printf "%.0f\n", $2; exit }' "$tmp/s.yaml"
 }
+nombre() { [[ "$1" =~ ^[0-9]+$ ]] || { echo "ERREUR : mesure illisible ($1)" >&2; exit 1; }; }
 
-echo "Bench Chalex sur $cpu ($threads threads, mitigations $mitig)…"
-echo "1/4 7-Zip, 1 thread";        z1=$(note_7z 1)
-echo "2/4 7-Zip, $threads threads"; zn=$(note_7z "$threads")
-echo "3/4 stress-ng, 1 thread";     s1=$(note_stress 1)
-echo "4/4 stress-ng, $threads threads"; sn=$(note_stress "$threads")
-for v in "$z1" "$zn" "$s1" "$sn"; do
-  [[ "$v" =~ ^[0-9]+$ ]] || { echo "ERREUR : mesure illisible ($v)" >&2; exit 1; }
-done
+# Contexte commun : de quoi expliquer un écart (noyau, karg, étape).
+{
+  echo "date=$(date --iso-8601=seconds)"
+  echo "etiquette=$ETIQUETTE"
+  echo "cpu=$cpu"
+  echo "cpu.modele=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n1)"
+  echo "cpu.coeurs=$(lscpu -p=core | grep -v '^#' | sort -u | wc -l)"
+  echo "cpu.threads=$threads"
+  echo "mitigations=$mitig"
+  echo "noyau=$(uname -r)"
+} > "$tmp/resultat"
 
-# Contexte : de quoi expliquer un écart (noyau, versions d'outils, karg).
-cat > "$fichier" <<FIN
-date=$(date --iso-8601=seconds)
-cpu=$cpu
-cpu.modele=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -n1)
-cpu.coeurs=$(lscpu -p=core | grep -v '^#' | sort -u | wc -l)
-cpu.threads=$threads
-mitigations=$mitig
-noyau=$(uname -r)
-version.7z=$(7z | awk 'NF { print $2; exit }')
-version.stress-ng=$(stress-ng --version | awk '{ print $3; exit }')
-score.7z-1t-mips=$z1
-score.7z-all-mips=$zn
-score.stressng-1t-bogops=$s1
-score.stressng-all-bogops=$sn
-FIN
+echo "Bench Chalex ($PARTIE${ETIQUETTE:+, $ETIQUETTE}) sur $cpu ($threads threads, mitigations $mitig)…"
+
+if [[ "$PARTIE" != gpu ]]; then
+  echo "CPU 1/4 7-Zip, 1 thread";            z1=$(note_7z 1);           nombre "$z1"
+  echo "CPU 2/4 7-Zip, $threads threads";     zn=$(note_7z "$threads");  nombre "$zn"
+  echo "CPU 3/4 stress-ng, 1 thread";         s1=$(note_stress 1);       nombre "$s1"
+  echo "CPU 4/4 stress-ng, $threads threads"; sn=$(note_stress "$threads"); nombre "$sn"
+  {
+    echo "version.7z=$(7z | awk 'NF { print $2; exit }')"
+    echo "version.stress-ng=$(stress-ng --version | awk '{ print $3; exit }')"
+    echo "score.7z-1t-mips=$z1"
+    echo "score.7z-all-mips=$zn"
+    echo "score.stressng-1t-bogops=$s1"
+    echo "score.stressng-all-bogops=$sn"
+  } >> "$tmp/resultat"
+fi
+
+if [[ "$PARTIE" != cpu ]]; then
+  # Carte visée : UUID Vulkan du premier périphérique du bon fabricant.
+  uuid=
+  if command -v vkmark > /dev/null; then
+    uuid=$(vkmark --winsys headless -L 2>/dev/null \
+      | awk -v v="$VENDEUR" '/Vendor ID:/ { id = $3 } /Device UUID:/ && id == v { print $3; exit }' || true)
+  fi
+  if [[ -z "$uuid" ]]; then
+    msg="pas de vkmark ou pas de carte Vulkan $VENDEUR (pilote NVIDIA chargé ?)"
+    [[ "$PARTIE" == gpu ]] && { echo "ERREUR : $msg" >&2; exit 1; }
+    echo "GPU : partie sautée, $msg."
+  else
+    # Relevé nvidia-smi en arrière-plan pendant vkmark (s'il répond).
+    smi_pid=
+    if nvidia-smi -L > /dev/null 2>&1; then
+      nvidia-smi --query-gpu=temperature.gpu,clocks.gr,power.draw \
+        --format=csv,noheader,nounits -lms 1000 > "$tmp/smi.csv" 2>/dev/null &
+      smi_pid=$!
+    fi
+    echo "GPU 1/1 vkmark headless 1920x1080 (~1 min 30)"
+    vkmark --winsys headless -s 1920x1080 -D "$uuid" > "$tmp/vk.txt" 2>&1
+    if [[ -n "$smi_pid" ]]; then
+      kill "$smi_pid" 2>/dev/null || true
+      wait "$smi_pid" 2>/dev/null || true
+    fi
+    vk=$(awk '/vkmark Score:/ { print $NF }' "$tmp/vk.txt"); nombre "$vk"
+    {
+      echo "version.vkmark=$(rpm -q --qf '%{VERSION}' vkmark 2>/dev/null || echo ?)"
+      # Contexte carte : la VBIOS change après un flash (phase 3), la limite
+      # de puissance et les fréquences max avec LACT ou la VBIOS modifiée.
+      if nvidia-smi -L > /dev/null 2>&1; then
+        nvidia-smi --query-gpu=name,driver_version,vbios_version,power.limit,clocks.max.gr,clocks.max.mem \
+          --format=csv,noheader,nounits | head -n1 \
+          | awk -F', ' '{ print "gpu=" $1; print "gpu.pilote=" $2; print "gpu.vbios=" $3;
+                          print "gpu.limite-w=" $4; print "gpu.max-gr-mhz=" $5; print "gpu.max-mem-mhz=" $6 }'
+      fi
+      lact=$(systemctl is-active lactd.service 2>/dev/null || true)
+      [[ "$lact" == active ]] && lact="actif, profil $(lact cli profile get 2>/dev/null || echo ?)"
+      echo "gpu.lact=${lact:-inactive}"
+      echo "score.vkmark=$vk"
+      # Mesures pendant la charge : temp et conso max, et fréquence « tenue »
+      # = moyenne des relevés à au moins 80 % de la fréquence max vue (écarte
+      # les secondes de chargement entre deux scènes, au ralenti).
+      if [[ -s "$tmp/smi.csv" ]]; then
+        awk -F', ' '$1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ {
+            n++; f[n] = $2 + 0; if ($1 + 0 > t) t = $1 + 0; if ($2 + 0 > m) m = $2 + 0
+            if ($3 ~ /^[0-9.]+$/ && $3 + 0 > p) p = $3 + 0 }
+          END { if (!n) exit
+            for (i = 1; i <= n; i++) if (f[i] >= 0.8 * m) { s += f[i]; k++ }
+            printf "mesure.gpu-temp-max-c=%d\nmesure.gpu-freq-tenue-mhz=%d\nmesure.gpu-conso-max-w=%d\n", t, s / k, p }' \
+          "$tmp/smi.csv"
+      fi
+    } >> "$tmp/resultat"
+  fi
+fi
+
+cp "$tmp/resultat" "$fichier"
 cat "$fichier"
 echo "Enregistré : $fichier"

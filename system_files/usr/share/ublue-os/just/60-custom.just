@@ -65,9 +65,9 @@ chalex-undervolt-test:
 chalex-homeassistant ACTION="statut" CLE="":
     /usr/libexec/chalex-homeassistant "{{ ACTION }}" "{{ CLE }}"
 
-# Bench CPU de référence (7-Zip + stress-ng, ~3 min), enregistré avec le nom du CPU. En utilisateur.
-chalex-bench:
-    /usr/libexec/chalex-bench
+# Bench de référence (cpu | gpu | tout) avec étiquette d'étape, ex. : ujust chalex-bench gpu phase1-entretien. En utilisateur.
+chalex-bench PARTIE="tout" ETIQUETTE="":
+    /usr/libexec/chalex-bench "{{ PARTIE }}" "{{ ETIQUETTE }}"
 
 # Comparer deux bench (par défaut les deux derniers) : écarts en %. En utilisateur.
 chalex-compare AVANT="" APRES="":

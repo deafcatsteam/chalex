@@ -1,0 +1,44 @@
+#!/usr/bin/bash
+# Chalex — compare deux résultats de « ujust chalex-bench » : écart en %
+# de chaque score (plus grand = meilleur, donc + = gain).
+# Sans argument : les deux derniers résultats (avant, puis après).
+# Usage : chalex-compare [AVANT APRÈS]
+set -euo pipefail
+
+DOSSIER="${XDG_DATA_HOME:-$HOME/.local/share}/chalex/bench"
+if [[ $# -eq 0 ]]; then
+  # Noms horodatés (AAAAMMJJ-HHMMSS_…) : l'ordre alphabétique est chronologique.
+  mapfile -t fichiers < <(find "$DOSSIER" -maxdepth 1 -name "*.txt" 2>/dev/null | sort | tail -n2)
+  if [[ ${#fichiers[@]} -lt 2 ]]; then
+    echo "Il faut au moins deux bench dans $DOSSIER (ujust chalex-bench)." >&2
+    exit 1
+  fi
+  set -- "${fichiers[@]}"
+fi
+[[ $# -eq 2 && -f "$1" && -f "$2" ]] || { echo "Usage : $0 [AVANT APRÈS]" >&2; exit 1; }
+
+val() { sed -n "s/^$2=//p" "$1"; }
+
+echo "Avant : $(basename "$1")"
+echo "Après : $(basename "$2")"
+for cle in cpu mitigations noyau version.7z version.stress-ng; do
+  a=$(val "$1" "$cle"); b=$(val "$2" "$cle")
+  if [[ "$a" == "$b" ]]; then
+    printf '  %-18s %s\n' "$cle" "$a"
+  else
+    printf '  %-18s %s -> %s\n' "$cle" "$a" "$b"
+  fi
+done
+# Outils de mesure différents : les notes ne sont plus strictement comparables.
+for cle in version.7z version.stress-ng; do
+  [[ "$(val "$1" "$cle")" == "$(val "$2" "$cle")" ]] \
+    || echo "  ATTENTION : $cle a changé, l'écart mélange CPU et outil."
+done
+echo
+printf '%-26s %10s %10s %9s\n' score avant après écart
+# join : seules les clés score.* présentes dans les deux fichiers.
+join -t= <(grep '^score\.' "$1" | sort) <(grep '^score\.' "$2" | sort) \
+  | awk -F= '{
+      ecart = ($2 > 0) ? ($3 - $2) * 100 / $2 : 0
+      printf "%-26s %10s %10s %+8.1f%%\n", substr($1, 7), $2, $3, ecart
+    }'

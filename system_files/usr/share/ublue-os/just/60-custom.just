@@ -68,3 +68,7 @@ chalex-homeassistant ACTION="statut" CLE="":
 # Bench CPU de référence (7-Zip + stress-ng, ~3 min), enregistré avec le nom du CPU. En utilisateur.
 chalex-bench:
     /usr/libexec/chalex-bench
+
+# Comparer deux bench (par défaut les deux derniers) : écarts en %. En utilisateur.
+chalex-compare AVANT="" APRES="":
+    /usr/libexec/chalex-compare {{ if AVANT == "" { "" } else { quote(AVANT) + " " + quote(APRES) } }}

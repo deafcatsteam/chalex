@@ -58,5 +58,6 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   `70-signature.sh` (entrée `sigstoreSigned` dans `policy.json`, modèle de l'entrée
   `ghcr.io/ublue-os` de Bazzite). bootc applique `policy.json` même sans
   `--enforce-container-sigpolicy` (code ostree-ext : `ContainerPolicyAllowInsecure`).
-  Testé avec skopeo : image non signée refusée.
+  Testé avec skopeo : image signée (build a1121ad) acceptée, image non signée
+  ou mauvaise clé refusées.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

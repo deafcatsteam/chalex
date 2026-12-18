@@ -105,17 +105,31 @@ démarrage avec réseau, RetroDECK s'installe tout seul en arrière-plan
 
 ### 3. Secure Boot : enrôler la clé du pilote NVIDIA
 
-Le pilote NVIDIA de Bazzite (repris tel quel dans Chalex) est signé avec la
-clé de Universal Blue. Pour qu'il se charge avec Secure Boot, il faut
-l'enrôler une fois (commande de Bazzite) :
+Le noyau et le pilote NVIDIA de Bazzite (repris tels quels dans Chalex) sont
+signés avec la clé de Universal Blue, pas avec celle de Microsoft. Le BIOS ne
+la connaît pas : il faut l'enrôler une fois (MOK, *Machine Owner Key*).
 
-```bash
-ujust enroll-secure-boot-key
-```
+- **Installation par l'ISO Chalex (A)** : l'installateur prépare déjà la
+  demande d'enrôlement (script `secureboot-enroll-key` de l'ISO Bazzite).
+  Rien à taper avant le premier redémarrage.
+- **Bascule depuis Bazzite (B)**, ou si l'écran bleu n'est jamais apparu :
+  ```bash
+  ujust enroll-secure-boot-key
+  ```
 
-Au redémarrage, un écran bleu (MOK) s'affiche, **clavier en QWERTY** :
-choisir *Enroll MOK*, puis saisir le mot de passe `universalblue`.
+Au redémarrage suivant, un écran bleu (MOK) s'affiche, **clavier en QWERTY**,
+et il n'attend que quelques secondes : *Enroll MOK* → *Continue* → *Yes* →
+mot de passe `universalblue` → *Reboot*.
 Ensuite, activer Secure Boot dans le BIOS (CSM coupé, voir `docs/bios-msi-b250.md`).
+
+> **Symptôme si la clé manque** : GRUB affiche `bad shim signature` puis
+> `Failed to boot both default and fallback entries`. Deux sorties : couper
+> Secure Boot dans le BIOS le temps de démarrer, puis lancer
+> `ujust enroll-secure-boot-key` et refaire l'écran bleu ; ou laisser Secure
+> Boot coupé (**optionnel**, moins sûr mais tout fonctionne).
+> Constaté en VM le 2026-12-18 : libvirt (`virt-install --boot uefi`) active
+> Secure Boot avec les clés Microsoft par défaut. Pour un test rapide en VM :
+> `--boot uefi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=no`.
 
 ## Au quotidien
 

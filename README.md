@@ -51,17 +51,21 @@ passe par l'ISO officielle de Bazzite.
 
 #### A. ISO Chalex (console vierge) — pas encore testée
 
-L'ISO contient Chalex et l'installe **directement**. En fin d'installation,
-elle indique au système de prendre ses mises à jour sur
-`ghcr.io/deafcatsteam/chalex:latest` (`disk_config/iso.toml`).
+ISO « live » : elle démarre sur un bureau Bazzite (pilote libre, sans
+NVIDIA) et lance l'installeur, qui installe **Chalex** (embarquée dans l'ISO).
+Ensuite les mises à jour viennent de `ghcr.io/deafcatsteam/chalex:latest`.
+Fabriquée avec l'installeur de Bazzite et titanoboa
+(`.github/workflows/build-disk.yml`, explications en tête du fichier).
+L'installeur installe aussi les applications Flatpak par défaut de Bazzite.
 
-1. GitHub → Actions → *Build disk images* → *Run workflow* (plateforme `amd64`).
-2. Télécharger l'artefact du run, le décompresser : fichier `install.iso`.
+1. GitHub → Actions → *Build disk images* → *Run workflow*.
+2. Télécharger l'artefact `chalex-live-amd64` du run (gardé 3 jours), le
+   décompresser : fichier `chalex-live-amd64.iso`.
 3. L'écrire sur une clé USB (Fedora Media Writer, ou en root avec `dd`).
    **RISQUÉ** : `dd` efface le disque visé sans confirmation, repérer d'abord
    la clé avec `lsblk` (ici `/dev/sdX`) :
    ```bash
-   dd if=install.iso of=/dev/sdX bs=4M status=progress oflag=sync
+   dd if=chalex-live-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
    ```
 4. Démarrer la console sur la clé et installer. Créer ton compte : ce sera
    le compte du Game Mode (connexion automatique du premier compte créé).

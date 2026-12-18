@@ -7,6 +7,7 @@ SCRIPT=$PWD/system_files/usr/libexec/chalex-lact-profil
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/pci/0000:00:02.0" "$tmp/pci/0000:01:00.0" "$tmp/pci/0000:01:00.1"
 # Faux systemctl : lactd « pas encore activé » (is-enabled échoue), le reste réussit.
+# shellcheck disable=SC2016  # $* et $1 doivent rester tels quels dans le faux script
 printf '#!/bin/sh\necho "systemctl $*" >> "%s/appels"\n[ "$1" != is-enabled ]\n' "$tmp" > "$tmp/bin/systemctl"
 chmod +x "$tmp/bin/systemctl"
 export PATH="$tmp/bin:$PATH"

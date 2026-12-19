@@ -32,6 +32,27 @@ commentant sa ligne dans `build_files/build.sh`.
 | Wake-on-LAN + extinction depuis Home Assistant | (fichiers dans `system_files/`) | `docs/homeassistant.md` |
 | YouTube, Disney+, Plex… en Game Mode (rien dans l'image : `ujust get-media-app` de Bazzite) | — | `docs/tv.md` |
 
+## Ordre de mise en place (OS, GPU, CPU)
+
+Une seule chose change à la fois : chaque bench se compare au précédent, et
+une panne pointe vers le dernier changement. Le plus risqué passe en dernier.
+
+| # | Étape | Où | Pourquoi à ce moment |
+|---|---|---|---|
+| 1 | BIOS, **CSM activé** | [Installation §1](#1-bios) | Le GOP de la 970 n'est pas encore vérifié : sans lui, écran noir en UEFI pur. |
+| 2 | Installer Chalex (i7-7700 et 970 d'origine) | [Installation §2](#2-installer-chalex) | Tout le reste (bench, LACT, outils VBIOS) tourne dans Chalex. |
+| 3 | Enrôler la clé MOK, **Secure Boot encore coupé** | [Installation §3](#3-secure-boot--enrôler-la-clé-du-pilote-nvidia) | Sans risque avec le CSM actif ; Secure Boot ne s'active qu'à l'étape 6. |
+| 4 | Vérifier : Steam en Game Mode sur la TV, `nvidia-smi` voit la 970 | console | Point de départ sain avant de toucher au matériel. |
+| 5 | Références sur le matériel d'origine : bench CPU (tuto 9700 **A4**), phase 0 du GPU (bench **0.1**, sauvegarde VBIOS **0.3**) | `docs/tuto-i7-9700.md`, `docs/tuto-gpu-970.md` | Ces mesures ne se refont plus une fois le matériel changé. |
+| 6 | GPU phases 1 à 3, puis **CSM coupé** et **Secure Boot activé** | `docs/tuto-gpu-970.md`, `docs/bios-msi-b250.md` | La phase 3 confirme ou ajoute le GOP ; s'il est déjà là (`chalex-vbios-gop` à l'étape 0.3), couper le CSM dès la fin de la phase 0. |
+| 7 | Passage à l'i7-9700 (phases A à G) | `docs/tuto-i7-9700.md` | Le plus risqué (flash du BIOS, mod non confirmé sur cette carte mère) : si ça rate, la phase G ramène une console déjà finie. La phase E refait Secure Boot (le flash efface la MOK). |
+| 8 | Nouveau bench GPU de référence : `ujust chalex-bench gpu apres-9700` | console | Le CPU a changé : comparer les futures phases GPU à ce bench, pas aux anciens. |
+| 9 | **Optionnel** : GPU phase 4 (mod 8 Go, RISQUE ÉLEVÉ) ; phase 5 (nvdriver) plus tard | `docs/tuto-gpu-970.md` | Rien n'en dépend. |
+
+Les étapes 6 et 7 peuvent s'inverser, mais alors le tuto 9700 tourne sans
+Secure Boot (phase E : enrôler puis activer, au lieu de réenrôler) et les
+bench GPU d'avant le 9700 ne se comparent plus à ceux d'après.
+
 ## Installation
 
 Toutes les commandes de la console se tapent **en root**, dans un terminal
@@ -123,7 +144,9 @@ la connaît pas : il faut l'enrôler une fois (MOK, *Machine Owner Key*).
 Au redémarrage suivant, un écran bleu (MOK) s'affiche, **clavier en QWERTY**,
 et il n'attend que quelques secondes : *Enroll MOK* → *Continue* → *Yes* →
 mot de passe `universalblue` → *Reboot*.
-Ensuite, activer Secure Boot dans le BIOS (CSM coupé, voir `docs/bios-msi-b250.md`).
+Secure Boot ne s'active dans le BIOS qu'une fois le CSM coupé, donc après
+la vérification du GOP de la 970 (voir « Ordre de mise en place », étape 6,
+et `docs/bios-msi-b250.md`). L'enrôlement fait maintenant reste valable.
 
 > **Symptôme si la clé manque** : GRUB affiche `bad shim signature` puis
 > `Failed to boot both default and fallback entries`. Deux sorties : couper

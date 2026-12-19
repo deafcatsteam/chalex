@@ -30,6 +30,7 @@ commentant sa ligne dans `build_files/build.sh`.
 | Bench, comparaison, état CPU/iGPU (passage i7-9700) | (fichiers dans `system_files/`) | `docs/tuto-i7-9700.md` (pas à pas), `docs/cpu-coffee-lake-mod.md` |
 | RetroDECK au premier démarrage | `60-emulation.sh` | `docs/emulation.md` |
 | Wake-on-LAN + extinction depuis Home Assistant | (fichiers dans `system_files/`) | `docs/homeassistant.md` |
+| YouTube, Disney+, Plex… en Game Mode (rien dans l'image : `ujust get-media-app` de Bazzite) | — | `docs/tv.md` |
 
 ## Installation
 

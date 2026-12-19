@@ -15,7 +15,7 @@
     // « stable » de Bazzite, le build hebdomadaire se charge de le rafraîchir.
     {
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/ublue-os/bazzite-nvidia"],
+      "matchPackageNames": ["ghcr.io/ublue-os/bazzite-nvidia", "ghcr.io/ublue-os/bazzite"],
       "pinDigests": false
     },
     {

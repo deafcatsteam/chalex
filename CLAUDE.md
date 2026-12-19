@@ -103,6 +103,9 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   du `uevent` (code `GpuController::build_id`) ; profils dans `profiles:`,
   choix par `current_profile` (LACT relit le fichier). TechPowerUp (nvflash,
   BIOS Tweaker, base VBIOS) refuse les accès automatisés : rien vérifié là.
+- nvdriver (pilote noyau NVIDIA libre en Rust, `github.com/nvdriver/nvdriver`,
+  ex-QuixiAI) : matrice du README au 2026-12-19, GTX 900 = cœur 50 %, CUDA
+  25 %, graphique et affichage non commencés. Phase 5 du tuto 970, hors image.
 - Ubuntu 26.04 (runner CI) utilise uutils coreutils : `join -t=` n'y sort
   rien. Préférer awk dans les scripts testés en CI.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

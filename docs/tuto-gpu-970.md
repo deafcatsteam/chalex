@@ -250,8 +250,40 @@ Sources : [VideoCardz](https://videocardz.com/newz/modder-upgrades-the-infamous-
 
 ## Phase 5 (plus tard) — nvdriver
 
-Test sur un SSD Debian à part, comme prévu. **Ne concerne pas Chalex** tant
-que ce n'est pas validé, et rien n'est préparé dans l'image pour ça.
+**nvdriver** (`nvidia_rs.ko`) : pilote noyau NVIDIA libre écrit en Rust, qui
+remplace seulement le module noyau et garde les bibliothèques NVIDIA
+d'origine (`nvidia-smi`, Vulkan, NVENC…). Dépôt :
+<https://github.com/nvdriver/nvdriver> (anciennement QuixiAI/nvdriver).
+Intérêt pour la 970 : la **durée de vie**, quand la branche 580 ne compilera
+plus avec les noyaux récents. Pas la vitesse.
+
+État pour la GTX 900, d'après la « GPU Support Matrix » du README (lu le
+19/12/2026, à revérifier avant de commencer) :
+
+| Partie | État |
+|---|---|
+| Cœur (chargement, `nvidia-smi`) | 50 % : mise en route communautaire en cours sur GM204 / GTX 970 (#615, #617) |
+| CUDA | 25 % : câblé, pas testé sur la puce |
+| Graphique (Vulkan/OpenGL) | pas commencé |
+| Affichage (HDMI/DP) | pas commencé |
+
+Donc **pas d'image ni de jeu sur la 970 avec nvdriver aujourd'hui**. Le seul
+matériel validé à fond reste la Tesla V100.
+
+- [ ] Relire la matrice du README ; ne rien tester tant que Graphique et
+      Affichage sont vides.
+- [ ] 💻 Test sur un **SSD Debian à part**, écran sur l'iGPU, jamais sur la
+      console. Suivre `docs/INSTALL.md` et `docs/GPU_BRINGUP_GUIDE.md` du dépôt.
+- [ ] Ordre de vérification : module chargé → `nvidia-smi` → NVENC → Vulkan
+      (vkmark) → affichage sur la 970 → un jeu.
+- [ ] Comparer au pilote 580 avec le même bench (`vkmark --winsys headless`,
+      comme `chalex-bench gpu`).
+- [ ] Si tu es parmi les premiers sur 970, un rapport sur leur GitHub aide le
+      projet.
+
+**Ne concerne pas Chalex** tant que tout n'est pas validé : rien n'est
+préparé dans l'image. Ensuite seulement, une image bootc qui intègre le
+module (à concevoir, signature MOK comprise).
 
 ## Revenir en arrière
 

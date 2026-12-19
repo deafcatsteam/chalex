@@ -48,7 +48,11 @@ mitig=defaut
 grep -qw 'mitigations=off' /proc/cmdline && mitig=off
 fichier="$DOSSIER/$(date +%Y%m%d-%H%M%S)_${cpu}_mitigations-${mitig}${ETIQUETTE:+_$ETIQUETTE}.txt"
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Relevé nvidia-smi arrêté ici, à toute sortie : sur erreur de vkmark (set -e)
+# ou Ctrl+C, il tournerait sinon jusqu'au redémarrage (une tâche « & » d'un
+# script ignore Ctrl+C).
+smi_pid=
+trap '[[ -z "$smi_pid" ]] || kill "$smi_pid" 2>/dev/null; rm -rf "$tmp"' EXIT
 
 # 7z b : la dernière ligne « Tot: » se termine par la note globale (MIPS).
 note_7z() {
@@ -105,7 +109,6 @@ if [[ "$PARTIE" != cpu ]]; then
     echo "GPU : partie sautée, $msg."
   else
     # Relevé nvidia-smi en arrière-plan pendant vkmark (s'il répond).
-    smi_pid=
     if nvidia-smi -L > /dev/null 2>&1; then
       nvidia-smi --query-gpu=temperature.gpu,clocks.gr,power.draw \
         --format=csv,noheader,nounits -lms 1000 > "$tmp/smi.csv" 2>/dev/null &
@@ -116,6 +119,7 @@ if [[ "$PARTIE" != cpu ]]; then
     if [[ -n "$smi_pid" ]]; then
       kill "$smi_pid" 2>/dev/null || true
       wait "$smi_pid" 2>/dev/null || true
+      smi_pid=
     fi
     vk=$(awk '/vkmark Score:/ { print $NF }' "$tmp/vk.txt"); nombre "$vk"
     {

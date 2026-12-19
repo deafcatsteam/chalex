@@ -42,7 +42,8 @@ VENDEUR=${CHALEX_BENCH_VENDEUR:-0x10de}
 DOSSIER="${XDG_DATA_HOME:-$HOME/.local/share}/chalex/bench"
 mkdir -p "$DOSSIER"
 
-cpu=$(/usr/libexec/chalex-cpu-id)
+# CHALEX_CPU : réservé au test (tests/chalex-bench.sh).
+cpu=${CHALEX_CPU:-$(/usr/libexec/chalex-cpu-id)}
 threads=$(nproc)
 mitig=defaut
 grep -qw 'mitigations=off' /proc/cmdline && mitig=off

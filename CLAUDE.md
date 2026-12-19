@@ -115,3 +115,8 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
 - CI : `build.yml` vérifie la signature de l'image de base avec
   `.github/bazzite-cosign.pub` (copie de `cosign.pub` de ublue-os/bazzite,
   clé qui signe leurs images). Testé le 2026-12-19 : bazzite-nvidia:stable OK.
+- Variante `chalex-amd` (2026-12-19, OPTIONNELLE, temporaire) : Optiplex 7050
+  (i7-7700 + RX 550). Base `ghcr.io/ublue-os/bazzite:stable` (build.py :
+  Kinoite, `install_nvidia` False). Matrice dans `build.yml`, `ARG BASE_IMAGE`
+  dans le Containerfile ; `build.sh` pose `CHALEX_NVIDIA` (module
+  `extra/nvidia/nvidia.ko*` présent ou non). `policy.json` couvre les deux dépôts.

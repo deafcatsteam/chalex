@@ -129,6 +129,26 @@ Au démarrage : écran de boot Chalex, puis Steam en Game Mode. Au premier
 démarrage avec réseau, RetroDECK s'installe tout seul en arrière-plan
 (plusieurs Go).
 
+#### Variante `chalex-amd` (Optiplex 7050, temporaire) — OPTIONNELLE
+
+Même Chalex, construite sur `ghcr.io/ublue-os/bazzite:stable` (AMD/Intel)
+pour l'Optiplex 7050 (i7-7700 + RX 550) en attendant HTMC Prime. Publiée en
+`ghcr.io/deafcatsteam/chalex-amd` par le même build (matrice de `build.yml`),
+signée avec la même clé.
+
+1. Après le premier build, rendre le paquet `chalex-amd` **public** (même
+   réglage que `chalex` ci-dessus : un nouveau paquet GHCR est privé).
+2. *Build disk images* → *Run workflow* → « Image à installer » : `chalex-amd`.
+   Artefact et ISO : `chalex-amd-live-amd64`. Puis étapes 3 et 4 de la méthode A.
+3. Enrôler la clé MOK comme au §3 : le noyau Bazzite est le même, signé
+   Universal Blue.
+
+Différences : pas de pilote NVIDIA (la RX 550 utilise Mesa). Les tutos GPU
+970 et i7-9700 ne s'appliquent pas, ni `ujust chalex-lact-profil` (NVIDIA
+seulement). Bench GPU : `CHALEX_BENCH_VENDEUR=0x1002 ujust chalex-bench`
+(0x1002 = AMD ; sans ça la partie GPU est sautée).
+Pour arrêter de la construire : retirer sa ligne dans la matrice de `build.yml`.
+
 > **Signature** : l'image est signée avec cosign par GitHub Actions, et la
 > console refuse toute image `ghcr.io/deafcatsteam/chalex` non signée par la
 > clé `cosign.pub` du dépôt (`build_files/70-signature.sh`). Si un build

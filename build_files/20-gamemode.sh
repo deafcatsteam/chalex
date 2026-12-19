@@ -81,5 +81,9 @@ test -f /usr/lib/sddm/sddm.conf.d/holo.conf
 # Le scriptlet du paquet ignore l'échec de semodule (« || : ») : on vérifie.
 semodule -l | grep -qx steamos_manager
 grep -q '^desktop = "plasma.desktop"' /usr/share/steamos-manager/platform.toml
+# Une seule section [session] : si le paquet en apporte un jour une, notre
+# ajout la doublerait, TOML refuse ce fichier et steamos-manager ne démarre
+# plus (Game Mode cassé). Le build échoue ici plutôt que sur la console.
+test "$(grep -c '^\[session\]' /usr/share/steamos-manager/platform.toml)" -eq 1
 test -f /usr/share/wayland-sessions/gamescope-wayland.desktop
 test "$(readlink -f /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/sddm.service

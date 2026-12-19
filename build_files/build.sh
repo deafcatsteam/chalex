@@ -12,6 +12,15 @@ set -ouex pipefail
 # défaut que l'utilisateur peut surcharger localement (fusion 3 voies ostree).
 cp -avf "/ctx/system_files"/. /
 
+# Variante GPU, déduite de l'image de base (aucun paramètre à tenir à jour) :
+# 1 si le module NVIDIA est dans l'image (bazzite-nvidia, console HTMC Prime),
+# 0 sinon (bazzite, variante chalex-amd). Lu par 10, 12 et 31.
+if compgen -G "/usr/lib/modules/*/extra/nvidia/nvidia.ko*" > /dev/null; then
+    export CHALEX_NVIDIA=1
+else
+    export CHALEX_NVIDIA=0
+fi
+
 # Les étapes fonctionnelles seront ajoutées ici sous forme de scripts
 # numérotés (/ctx/NN-nom.sh), un par fonctionnalité, pour pouvoir en
 # désactiver une en commentant une seule ligne.

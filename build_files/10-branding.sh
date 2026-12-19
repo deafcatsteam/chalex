@@ -27,10 +27,12 @@ grep -qx 'LOGO=chalex-logo' /usr/lib/os-release
 grep -qx 'DEFAULT_HOSTNAME="chalex"' /usr/lib/os-release
 
 # Page « À propos » de KDE (Paramètres système). LogoPath en PNG, comme Bazzite.
+# Variant : base réelle (CHALEX_NVIDIA posé par build.sh).
+if [[ "${CHALEX_NVIDIA}" == 1 ]]; then VARIANT="Bazzite NVIDIA 580"; else VARIANT="Bazzite AMD"; fi
 sed -i \
     -e 's|^LogoPath=.*|LogoPath=/usr/share/pixmaps/chalex-logo-white.png|' \
     -e 's|^Name=.*|Name=Chalex|' \
-    -e 's|^Variant=.*|Variant=Bazzite NVIDIA 580|' \
+    -e "s|^Variant=.*|Variant=${VARIANT}|" \
     /etc/xdg/kcm-about-distrorc
 grep -qx 'Name=Chalex' /etc/xdg/kcm-about-distrorc
 

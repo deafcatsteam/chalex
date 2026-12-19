@@ -23,7 +23,11 @@
 
 set -ouex pipefail
 
-IMAGE="ghcr.io/deafcatsteam/chalex"
+# Les deux variantes publiées par build.yml (même clé) : chalex (NVIDIA,
+# console HTMC Prime) et chalex-amd (Optiplex 7050, OPTIONNELLE). Les deux
+# entrées sont posées dans chaque image : un `bootc switch` de l'une vers
+# l'autre reste vérifié.
+IMAGES=("ghcr.io/deafcatsteam/chalex" "ghcr.io/deafcatsteam/chalex-amd")
 KEY="/etc/pki/containers/chalex.pub"
 
 # Clé publique : cosign.pub de la racine du dépôt (copiée dans ctx par le
@@ -33,19 +37,22 @@ install -Dm0644 /ctx/cosign.pub "${KEY}"
 # Va chercher la signature cosign stockée à côté de l'image sur GHCR
 # (format « sigstore attachments », celui que build.yml produit avec
 # --new-bundle-format=false).
-cat > /etc/containers/registries.d/chalex.yaml <<YAML
-docker:
-  ${IMAGE}:
-    use-sigstore-attachments: true
-YAML
+{
+    echo "docker:"
+    for IMAGE in "${IMAGES[@]}"; do
+        printf '  %s:\n    use-sigstore-attachments: true\n' "${IMAGE}"
+    done
+} > /etc/containers/registries.d/chalex.yaml
 
 # Ajoute l'entrée Chalex à la politique de Bazzite sans toucher au reste.
 # matchRepository : la signature doit porter ce dépôt, quel que soit le tag.
-jq --arg img "${IMAGE}" --arg key "${KEY}" \
-    '.transports.docker[$img] = [{
-        "type": "sigstoreSigned",
-        "keyPath": $key,
-        "signedIdentity": { "type": "matchRepository" }
-    }]' /etc/containers/policy.json > /tmp/policy.json
-mv /tmp/policy.json /etc/containers/policy.json
+for IMAGE in "${IMAGES[@]}"; do
+    jq --arg img "${IMAGE}" --arg key "${KEY}" \
+        '.transports.docker[$img] = [{
+            "type": "sigstoreSigned",
+            "keyPath": $key,
+            "signedIdentity": { "type": "matchRepository" }
+        }]' /etc/containers/policy.json > /tmp/policy.json
+    mv /tmp/policy.json /etc/containers/policy.json
+done
 chmod 0644 /etc/containers/policy.json

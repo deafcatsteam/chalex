@@ -3,6 +3,13 @@
 # (i7-7700 + GTX 970 Maxwell, sortie TV 4K, usage manette)
 # =============================================================================
 
+# Image de base, surchargeable au build (--build-arg BASE_IMAGE=...).
+# Défaut : la console HTMC Prime (GTX 970). La CI construit aussi la variante
+# chalex-amd sur ghcr.io/ublue-os/bazzite:stable pour l'Optiplex 7050
+# (i7-7700 + RX 550), voir .github/workflows/build.yml (matrice).
+# Global (avant le premier FROM) pour être lisible par le FROM plus bas.
+ARG BASE_IMAGE="ghcr.io/ublue-os/bazzite-nvidia:stable"
+
 # Étape « ctx » : les scripts de build et les fichiers système sont montés
 # pendant le build sans être copiés dans l'image finale (pratique du template
 # ublue-os/image-template).
@@ -33,7 +40,13 @@ COPY system_files_gamemode /system_files_gamemode
 # Tag « stable » : Fedora 45 au 2026-12-17 (pilote 580.196.11, noyau
 # 6.18.68-ogc, vérifiés dans l'image). Suit Bazzite automatiquement.
 # Alternative GNOME : ghcr.io/ublue-os/bazzite-gnome-nvidia:stable
-FROM ghcr.io/ublue-os/bazzite-nvidia:stable
+#
+# Variante chalex-amd (OPTIONNELLE, machine temporaire) : BASE_IMAGE =
+# ghcr.io/ublue-os/bazzite:stable. Vérifié le 2026-12-19 dans build.py de
+# ublue-os/bazzite (commit 90e2611) : « bazzite » = Kinoite (KDE),
+# install_nvidia False, donc AMD/Intel via Mesa. build.sh détecte l'absence
+# du pilote NVIDIA et saute les étapes propres à NVIDIA.
+FROM ${BASE_IMAGE}
 
 ### MODIFICATIONS
 ## Toutes les modifications passent par build_files/build.sh, qui appelle des

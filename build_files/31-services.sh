@@ -15,8 +15,13 @@ systemctl disable \
     cups.socket \
     cups.path \
     input-remapper.service \
-    nvidia-powerd.service \
     intel_lpmd.service
+
+# Absent de la variante chalex-amd (pas de pilote NVIDIA) : systemctl disable
+# échouerait sur une unité inexistante.
+if [[ "${CHALEX_NVIDIA}" == 1 ]]; then
+    systemctl disable nvidia-powerd.service
+fi
 
 # Pourquoi chacun :
 #   - ModemManager : modems 4G/5G, absents ici.

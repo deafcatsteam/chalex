@@ -67,18 +67,26 @@ chmod 0600 "${INITRAMFS}"
 # set +x : sinon le listing complet (~5000 lignes) inonde le log du build.
 set +x
 CONTENU=$(lsinitrd "${INITRAMFS}")
-for attendu in \
-    "var/roothome" \
-    "extra/nvidia/nvidia.ko" \
-    "extra/nvidia/nvidia-drm.ko" \
-    "extra/nvidia/nvidia-modeset.ko" \
-    "plymouth/themes/chalex/chalex.plymouth" \
-    "plymouth/themes/chalex/watermark.png" \
-    "plymouth/themes/chalex/throbber-0030.png"; do
+# Modules NVIDIA attendus seulement si l'image les contient (CHALEX_NVIDIA,
+# build.sh) : la variante chalex-amd n'en a pas.
+ATTENDUS=(
+    "var/roothome"
+    "plymouth/themes/chalex/chalex.plymouth"
+    "plymouth/themes/chalex/watermark.png"
+    "plymouth/themes/chalex/throbber-0030.png"
+)
+if [[ "${CHALEX_NVIDIA}" == 1 ]]; then
+    ATTENDUS+=(
+        "extra/nvidia/nvidia.ko"
+        "extra/nvidia/nvidia-drm.ko"
+        "extra/nvidia/nvidia-modeset.ko"
+    )
+fi
+for attendu in "${ATTENDUS[@]}"; do
     if ! grep -q "${attendu}" <<<"${CONTENU}"; then
         echo "ERREUR : ${attendu} absent de l'initramfs" >&2
         exit 1
     fi
 done
 lsinitrd -f usr/share/plymouth/plymouthd.defaults "${INITRAMFS}" | grep -qx 'Theme=chalex'
-echo "initramfs OK : NVIDIA, thème chalex et /root présents"
+echo "initramfs OK : thème chalex, /root (et NVIDIA si CHALEX_NVIDIA=1) présents"

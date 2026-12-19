@@ -70,8 +70,8 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
 - ISO : bootc-image-builder refuse les dérivées de Bazzite (« bazzite-45 »
   inconnu). `build-disk.yml` reprend `installer/` de ublue-os/bazzite (commit
   épinglé) + titanoboa. Build CI réussi (run 50195424741, ISO ~8,8 Go, image
-  installée : `ghcr.io/deafcatsteam/chalex:latest`). `disk_config/iso.toml` et
-  `just build-iso` ne marchent donc pas pour Chalex.
+  installée : `ghcr.io/deafcatsteam/chalex:latest`). Recettes ISO du modèle
+  (`iso.toml`, `just build-iso`) supprimées : elles ne marchaient pas.
 - Test ISO complet (2026-12-18, image 4477aff) : installation par l'ISO puis
   démarrage en VM KVM (libvirt, Ubuntu) OK. Bureau Plasma, `steamos-manager`
   actif, filet de sécurité Game Mode → bureau validé (`short_session_recover`

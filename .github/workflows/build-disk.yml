@@ -23,6 +23,18 @@ name: Build disk images
 
 on:
   workflow_dispatch:
+    inputs:
+      # Image installée par l'ISO (voir la matrice de build.yml) :
+      #   - chalex     : console HTMC Prime (GTX 970) ;
+      #   - chalex-amd : Optiplex 7050 (RX 550), OPTIONNELLE.
+      # L'environnement live reste Bazzite sans NVIDIA dans les deux cas.
+      variante:
+        description: "Image à installer"
+        type: choice
+        options:
+          - chalex
+          - chalex-amd
+        default: chalex
 
 env:
   # Environnement live de l'ISO : Bazzite KDE sans NVIDIA (nouveau), comme
@@ -67,12 +79,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # Nom de l'image lu dans image-template.env, comme build.yml (via just).
+      # Nom de l'image : l'entrée « variante » (chalex ou chalex-amd). Les
+      # scripts de l'installeur la retrouvent par le filtre 'chalex*' (plus bas).
       - name: Image name
+        env:
+          IMAGE_NAME: ${{ inputs.variante }}
         run: |
-          IMAGE_NAME=$(sed -n 's/^IMAGE_NAME=//p' image-template.env)
           test -n "${IMAGE_NAME}"
           echo "PAYLOAD=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME,,}:latest" >> "${GITHUB_ENV}"
+          echo "ISO_NAME=${IMAGE_NAME,,}-live-amd64" >> "${GITHUB_ENV}"
 
       # Vérifie les deux images qui finissent dans l'ISO avant de les
       # utiliser : l'ISO est la racine de confiance (l'image installée
@@ -129,18 +144,18 @@ jobs:
         uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416 # main, même commit que Bazzite
         with:
           image-ref: localhost/payload:latest
-          iso-dest: chalex-live-amd64.iso
+          iso-dest: ${{ env.ISO_NAME }}.iso
 
       - name: Checksum
         run: |
           mkdir -p upload
           mv "${{ steps.build.outputs.iso-dest }}" upload/
-          (cd upload && sha256sum chalex-live-amd64.iso | tee chalex-live-amd64.iso-CHECKSUM)
+          (cd upload && sha256sum "${ISO_NAME}.iso" | tee "${ISO_NAME}.iso-CHECKSUM")
 
       - name: Upload ISO to Job Artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: chalex-live-amd64
+          name: ${{ env.ISO_NAME }}
           path: upload/
           if-no-files-found: error
           retention-days: 3

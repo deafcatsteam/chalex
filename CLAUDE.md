@@ -112,3 +112,6 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
 - Ubuntu 26.04 (runner CI) utilise uutils coreutils : `join -t=` n'y sort
   rien. Préférer awk dans les scripts testés en CI.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.
+- CI : `build.yml` vérifie la signature de l'image de base avec
+  `.github/bazzite-cosign.pub` (copie de `cosign.pub` de ublue-os/bazzite,
+  clé qui signe leurs images). Testé le 2026-12-19 : bazzite-nvidia:stable OK.

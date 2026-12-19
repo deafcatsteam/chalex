@@ -74,6 +74,32 @@ jobs:
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> ${GITHUB_ENV}
           echo "IMAGE_NAME=${IMAGE_NAME,,}" >> ${GITHUB_ENV}
 
+      # Installé ici (et pas seulement avant la signature) : sert aussi à
+      # vérifier l'image de base, y compris sur les pull requests.
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # be careful when upgrading major versions
+          cosign-release: 'v3.1.5'
+
+      # Vérifie que l'image de base est bien signée par Bazzite avant de
+      # construire dessus. Sans ça, une image de base piégée sur GHCR serait
+      # signée par NOTRE clé, et la console l'accepterait.
+      # Clé : copie de cosign.pub de ublue-os/bazzite (commit d784bf7,
+      # 2026-12-17), la clé avec laquelle Bazzite signe ses images
+      # (sign_image.yml). Testé le 2026-12-19 : bazzite-nvidia:stable
+      # acceptée, refusée avec la clé Chalex.
+      # Si Bazzite change de clé, ce build échoue : recopier leur nouvelle
+      # cosign.pub après avoir vérifié l'annonce sur leur dépôt.
+      # shortcut: le build relit le tag :stable (pas le digest vérifié) ; une
+      # publication Bazzite dans la minute entre les deux passerait sans
+      # contrôle. À passer en build par digest si ça devient un souci.
+      - name: Verify base image signature
+        run: |
+          BASE_IMAGE=$(awk '/^FROM / && $2 != "scratch" {print $2; exit}' Containerfile)
+          test -n "${BASE_IMAGE}"
+          cosign verify --key .github/bazzite-cosign.pub "${BASE_IMAGE}" > /dev/null
+
       # This actually builds the container image
       - name: Build Image
         id: build-image
@@ -142,13 +168,7 @@ jobs:
       # échoue : l'image reste publiée mais non signée.
       # La console refuse toute image Chalex non signée par cette clé
       # (policy.json, build_files/70-signature.sh).
-      - name: Install Cosign
-        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        with:
-          # be careful when upgrading major versions
-          cosign-release: 'v3.1.5'
-
+      # cosign est installé plus haut (vérification de l'image de base).
       - name: Sign container image
         id: sign-image
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)

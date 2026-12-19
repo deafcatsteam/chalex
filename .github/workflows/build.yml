@@ -98,7 +98,11 @@ jobs:
         run: |
           BASE_IMAGE=$(awk '/^FROM / && $2 != "scratch" {print $2; exit}' Containerfile)
           test -n "${BASE_IMAGE}"
-          cosign verify --key .github/bazzite-cosign.pub "${BASE_IMAGE}" > /dev/null
+          # Ancien format de signature : celui de Bazzite (sign_image.yml,
+          # --new-bundle-format=false). Sans l'option, cosign 3 cherche le
+          # nouveau format et échoue (« expected key signature, not certificate »).
+          cosign verify --new-bundle-format=false \
+            --key .github/bazzite-cosign.pub "${BASE_IMAGE}" > /dev/null
 
       # This actually builds the container image
       - name: Build Image

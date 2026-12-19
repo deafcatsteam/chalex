@@ -74,6 +74,26 @@ jobs:
           test -n "${IMAGE_NAME}"
           echo "PAYLOAD=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME,,}:latest" >> "${GITHUB_ENV}"
 
+      # Vérifie les deux images qui finissent dans l'ISO avant de les
+      # utiliser : l'ISO est la racine de confiance (l'image installée
+      # embarque policy.json, qui protège ensuite les mises à jour).
+      # Même méthode que build.yml (ancien format de signature, voir là-bas).
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.5'
+
+      # shortcut: le build relit les tags ensuite (pas les digests vérifiés) ;
+      # même fenêtre d'environ une minute que dans build.yml.
+      - name: Verify image signatures
+        run: |
+          # Environnement live : clé Bazzite (copie dans .github/).
+          cosign verify --new-bundle-format=false \
+            --key .github/bazzite-cosign.pub "${LIVE_IMAGE}" > /dev/null
+          # Image Chalex installée : notre clé (cosign.pub à la racine).
+          cosign verify --new-bundle-format=false \
+            --key cosign.pub "${PAYLOAD}" > /dev/null
+
       - name: Checkout Bazzite installer
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

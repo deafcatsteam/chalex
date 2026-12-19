@@ -257,6 +257,18 @@ d'origine (`nvidia-smi`, Vulkan, NVENC…). Dépôt :
 Intérêt pour la 970 : la **durée de vie**, quand la branche 580 ne compilera
 plus avec les noyaux récents. Pas la vitesse.
 
+**Échéance (recherche du 19/12/2026, page NVIDIA officielle non lisible
+d'ici : à vérifier)** :
+
+| Quoi | Jusqu'à | Source |
+|---|---|---|
+| Pilote 580 : correctifs de sécurité seulement (support actif fini le 04/08/2026) | mi-2028 (août selon endoflife.date, juin selon le wiki Debian) | <https://endoflife.date/nvidia>, <https://wiki.debian.org/NvidiaGraphicsDrivers> |
+| Noyau 6.18 LTS (celui de l'image `nvidia-lts`) | fin 2028 (prolongé en 02/2026) | <https://endoflife.date/linux-kernel> |
+| Image Bazzite `nvidia-lts` | « aussi longtemps que possible », pas de date | annonce Bazzite Deck 44 (forum Universal Blue) |
+
+En clair : rien ne presse avant **mi-2028**. Après, la console garde une
+image figée (plus de mises à jour) ou passe à nvdriver s'il est prêt.
+
 État pour la GTX 900, d'après la « GPU Support Matrix » du README (lu le
 19/12/2026, à revérifier avant de commencer) :
 

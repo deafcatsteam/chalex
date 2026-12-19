@@ -106,6 +106,9 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
 - nvdriver (pilote noyau NVIDIA libre en Rust, `github.com/nvdriver/nvdriver`,
   ex-QuixiAI) : matrice du README au 2026-12-19, GTX 900 = cœur 50 %, CUDA
   25 %, graphique et affichage non commencés. Phase 5 du tuto 970, hors image.
+- Échéance 580 (sources secondaires, page NVIDIA injoignable) : sécurité seule
+  depuis le 2026-08-04, fin mi-2028 ; noyau 6.18 LTS jusqu'à fin 2028 ;
+  Bazzite `nvidia-lts` sans date de fin.
 - Ubuntu 26.04 (runner CI) utilise uutils coreutils : `join -t=` n'y sort
   rien. Préférer awk dans les scripts testés en CI.
 - Mises à jour des actions GitHub : Renovate (`.github/renovate.json5`), pas Dependabot.

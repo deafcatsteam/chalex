@@ -8,8 +8,10 @@ set -euo pipefail
 ligne() { printf '%-14s %s\n' "$1" "$2"; }
 
 # --- Image ------------------------------------------------------------------
-img=$(rpm-ostree status --booted --json 2>/dev/null \
-  | jq -r '.deployments[0] | "\(.["container-image-reference"] // "?") (\(.version // "?"))"' \
+# select(.booted) et non deployments[0] : une mise à jour préparée en
+# arrière-plan (pas encore redémarrée) est en tête de liste.
+img=$(rpm-ostree status --json 2>/dev/null \
+  | jq -r '.deployments[] | select(.booted) | "\(.["container-image-reference"] // "?") (\(.version // "?"))"' \
   || echo "?")
 ligne "Image" "$img"
 

@@ -32,26 +32,35 @@ commentant sa ligne dans `build_files/build.sh`.
 | Wake-on-LAN + extinction depuis Home Assistant | (fichiers dans `system_files/`) | `docs/homeassistant.md` |
 | YouTube, Disney+, Plex… en Game Mode (rien dans l'image : `ujust get-media-app` de Bazzite) | — | `docs/tv.md` |
 
-## Ordre de mise en place (OS, GPU, CPU)
+## Ordre de mise en place (CPU, OS, GPU)
 
-Une seule chose change à la fois : chaque bench se compare au précédent, et
-une panne pointe vers le dernier changement. Le plus risqué passe en dernier.
+L'i7-9700 est monté **avant** d'installer Chalex : pas de passage par le
+7700. Le mod du BIOS se fait au programmeur CH341A depuis le portable et
+CoffeeTime sous Windows, sans système sur la console. Ensuite, une seule
+chose change à la fois : chaque bench se compare au précédent, et une
+panne pointe vers le dernier changement.
 
 | # | Étape | Où | Pourquoi à ce moment |
 |---|---|---|---|
-| 1 | BIOS, **CSM activé** | [Installation §1](#1-bios) | Le GOP de la 970 n'est pas encore vérifié : sans lui, écran noir en UEFI pur. |
-| 2 | Installer Chalex (i7-7700 et 970 d'origine) | [Installation §2](#2-installer-chalex) | Tout le reste (bench, LACT, outils VBIOS) tourne dans Chalex. |
-| 3 | Enrôler la clé MOK, **Secure Boot encore coupé** | [Installation §3](#3-secure-boot--enrôler-la-clé-du-pilote-nvidia) | Sans risque avec le CSM actif ; Secure Boot ne s'active qu'à l'étape 6. |
-| 4 | Vérifier : Steam en Game Mode sur la TV, `nvidia-smi` voit la 970 | console | Point de départ sain avant de toucher au matériel. |
-| 5 | Références sur le matériel d'origine : bench CPU (tuto 9700 **A4**), phase 0 du GPU (bench **0.1**, sauvegarde VBIOS **0.3**) | `docs/tuto-i7-9700.md`, `docs/tuto-gpu-970.md` | Ces mesures ne se refont plus une fois le matériel changé. |
-| 6 | GPU phases 1 à 3, puis **CSM coupé** et **Secure Boot activé** | `docs/tuto-gpu-970.md`, `docs/bios-msi-b250.md` | La phase 3 confirme ou ajoute le GOP ; s'il est déjà là (`chalex-vbios-gop` à l'étape 0.3), couper le CSM dès la fin de la phase 0. |
-| 7 | Passage à l'i7-9700 (phases A à G) | `docs/tuto-i7-9700.md` | Le plus risqué (flash du BIOS, mod non confirmé sur cette carte mère) : si ça rate, la phase G ramène une console déjà finie. La phase E refait Secure Boot (le flash efface la MOK). |
-| 8 | Nouveau bench GPU de référence : `ujust chalex-bench gpu apres-9700` | console | Le CPU a changé : comparer les futures phases GPU à ce bench, pas aux anciens. |
-| 9 | **Optionnel** : GPU phase 4 (mod 8 Go, RISQUE ÉLEVÉ) ; phase 5 (nvdriver) plus tard | `docs/tuto-gpu-970.md` | Rien n'en dépend. |
+| 1 | Mod du BIOS et montage du 9700 : phases A (sauf A3 à A7), B, C, D | `docs/tuto-i7-9700.md` (encadré « Chemin direct ») | Le flash efface le BIOS et la MOK : autant le faire avant l'installation. |
+| 2 | BIOS, **CSM activé**, Secure Boot coupé | [Installation §1](#1-bios) | Le GOP de la 970 n'est pas encore vérifié : sans lui, écran noir en UEFI pur. |
+| 3 | Installer Chalex, puis enrôler la clé MOK (Secure Boot reste coupé) | [Installation §2 et §3](#2-installer-chalex) | Tout le reste (bench, LACT, outils VBIOS) tourne dans Chalex. |
+| 4 | Vérifier : Steam en Game Mode sur la TV, `ujust chalex-status` affiche `i7-9700 : 8 cœurs` et la 970 | console | Point de départ sain avant la suite. |
+| 5 | Phase F du 9700 : bench de référence (F2, sans comparaison), jeu 30 min et températures (F3) ; F4 et F5 **optionnels** | `docs/tuto-i7-9700.md` | Valide le CPU avant de toucher au GPU. |
+| 6 | GPU phase 0 : bench **0.1**, sauvegarde VBIOS et test du GOP **0.3** | `docs/tuto-gpu-970.md` | Référence GPU, déjà avec le 9700 : toutes les phases GPU se comparent à elle. |
+| 7 | GPU phases 1 à 3, puis **CSM coupé** et **Secure Boot activé** | `docs/tuto-gpu-970.md`, `docs/bios-msi-b250.md` | La phase 3 confirme ou ajoute le GOP ; s'il est déjà là (0.3), couper le CSM dès la fin de la phase 0. |
+| 8 | **Optionnel** : GPU phase 4 (mod 8 Go, RISQUE ÉLEVÉ) ; phase 5 (nvdriver) plus tard | `docs/tuto-gpu-970.md` | Rien n'en dépend. |
 
-Les étapes 6 et 7 peuvent s'inverser, mais alors le tuto 9700 tourne sans
-Secure Boot (phase E : enrôler puis activer, au lieu de réenrôler) et les
-bench GPU d'avant le 9700 ne se comparent plus à ceux d'après.
+Si le 9700 ne démarre pas à l'étape 1 : phase G du tuto 9700 (BIOS
+d'origine et 7700), puis reprendre à l'étape 2.
+
+Ce que ce chemin coûte :
+- pas de comparaison 7700 / 9700 : le premier bench CPU est celui du 9700 ;
+- **RISQUÉ** : Chalex démarre pour la première fois sur du vrai matériel en
+  même temps que le BIOS modifié. Si quelque chose cloche à l'étape 3 ou 4,
+  on ne sait pas d'emblée qui est en cause. Test simple : l'ISO officielle
+  de Bazzite en live sur clé USB ; si elle a le même souci, c'est le
+  matériel ou le BIOS, pas Chalex.
 
 ## Installation
 
@@ -145,7 +154,7 @@ Au redémarrage suivant, un écran bleu (MOK) s'affiche, **clavier en QWERTY**,
 et il n'attend que quelques secondes : *Enroll MOK* → *Continue* → *Yes* →
 mot de passe `universalblue` → *Reboot*.
 Secure Boot ne s'active dans le BIOS qu'une fois le CSM coupé, donc après
-la vérification du GOP de la 970 (voir « Ordre de mise en place », étape 6,
+la vérification du GOP de la 970 (voir « Ordre de mise en place », étape 7,
 et `docs/bios-msi-b250.md`). L'enrôlement fait maintenant reste valable.
 
 > **Symptôme si la clé manque** : GRUB affiche `bad shim signature` puis

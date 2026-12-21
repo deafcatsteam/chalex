@@ -131,22 +131,36 @@ démarrage avec réseau, RetroDECK s'installe tout seul en arrière-plan
 
 #### Variante `chalex-amd` (Optiplex 7050, temporaire) — OPTIONNELLE
 
-Même Chalex, construite sur `ghcr.io/ublue-os/bazzite:stable` (AMD/Intel)
-pour l'Optiplex 7050 (i7-7700 + RX 550) en attendant HTMC Prime. Publiée en
-`ghcr.io/deafcatsteam/chalex-amd` par le même build (matrice de `build.yml`),
-signée avec la même clé.
+Même Chalex, construite sur `ghcr.io/ublue-os/bazzite` (AMD/Intel) pour
+l'Optiplex 7050 (i7-7700 + RX 550) en attendant HTMC Prime. Publiée en
+`ghcr.io/deafcatsteam/chalex-amd` (paquet public) par le même build (matrice
+de `build.yml`), signée avec la même clé.
 
-1. Après le premier build, rendre le paquet `chalex-amd` **public** (même
-   réglage que `chalex` ci-dessus : un nouveau paquet GHCR est privé).
-2. *Build disk images* → *Run workflow* → « Image à installer » : `chalex-amd`.
+> **Base épinglée au 2026-11-17** (`stable-45.20261117.1`). Les Bazzite plus
+> récents ont Mesa 26.3 et affichent des jeux découpés en blocs décalés en
+> Game Mode sur Polaris, la famille de la RX 550
+> ([ublue-os/bazzite#6429](https://github.com/ublue-os/bazzite/issues/6429)).
+> **RISQUÉ à la longue** : pas de correctifs de sécurité Bazzite tant que
+> c'est épinglé. Pour revenir à `:stable` une fois le ticket corrigé : changer
+> `base_image` dans `build.yml` et retirer `42-gpu-amd-mesa.sh`.
+
+1. BIOS Dell (F2) : démarrage **UEFI**, Secure Boot coupé, et
+   *SATA Operation* sur **AHCI** [à vérifier sur la machine] : en « RAID On »,
+   l'installeur peut ne pas voir un disque NVMe. **RISQUÉ** : un Windows
+   installé en « RAID On » ne démarre plus après ce changement.
+2. Brancher la TV sur la sortie HDMI de la **RX 550**, pas sur la carte mère,
+   et sans adaptateur DisplayPort → HDMI si possible.
+3. *Build disk images* → *Run workflow* → « Image à installer » : `chalex-amd`.
    Artefact et ISO : `chalex-amd-live-amd64`. Puis étapes 3 et 4 de la méthode A.
-3. Enrôler la clé MOK comme au §3 : le noyau Bazzite est le même, signé
-   Universal Blue.
+   **L'installation efface le disque choisi.**
+4. Enrôler la clé MOK comme au §3, nécessaire seulement pour Secure Boot.
+5. Vérifier : `ujust chalex-status` doit afficher la carte AMD, le pilote
+   `amdgpu` et Mesa **26.2**. Puis lancer un jeu en Game Mode.
 
 Différences : pas de pilote NVIDIA (la RX 550 utilise Mesa). Les tutos GPU
 970 et i7-9700 ne s'appliquent pas, ni `ujust chalex-lact-profil` (NVIDIA
-seulement). Bench GPU : `CHALEX_BENCH_VENDEUR=0x1002 ujust chalex-bench`
-(0x1002 = AMD ; sans ça la partie GPU est sautée).
+seulement). `ujust chalex-bench` vise la carte AMD tout seul, sans relevé de
+température ni de fréquence.
 Pour arrêter de la construire : retirer sa ligne dans la matrice de `build.yml`.
 
 > **Signature** : l'image est signée avec cosign par GitHub Actions, et la

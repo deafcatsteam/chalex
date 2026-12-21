@@ -116,7 +116,12 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   `.github/bazzite-cosign.pub` (copie de `cosign.pub` de ublue-os/bazzite,
   clé qui signe leurs images). Testé le 2026-12-19 : bazzite-nvidia:stable OK.
 - Variante `chalex-amd` (2026-12-19, OPTIONNELLE, temporaire) : Optiplex 7050
-  (i7-7700 + RX 550). Base `ghcr.io/ublue-os/bazzite:stable` (build.py :
-  Kinoite, `install_nvidia` False). Matrice dans `build.yml`, `ARG BASE_IMAGE`
+  (i7-7700 + RX 550). Base `ghcr.io/ublue-os/bazzite` (build.py :
+  Kinoite, `install_nvidia` False), ÉPINGLÉE à `stable-45.20261117.1`. Matrice dans `build.yml`, `ARG BASE_IMAGE`
   dans le Containerfile ; `build.sh` pose `CHALEX_NVIDIA` (module
   `extra/nvidia/nvidia.ko*` présent ou non). `policy.json` couvre les deux dépôts.
+- Polaris (RX 550) : affichage corrompu en Game Mode depuis Bazzite 45.20261123
+  (ublue-os/bazzite#6429, ouvert au 2026-12-21). Bases rpm comparées : seul gros
+  changement graphique, Mesa 26.2.7 -> 26.3.1 (gamescope identique) ; Mesa 26.3.0
+  active les modifiers DRM sur GFX6-8. Déduction, non confirmée par Mesa.
+  `42-gpu-amd-mesa.sh` fait échouer le build AMD si Mesa >= 26.3.

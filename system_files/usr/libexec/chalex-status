@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Chalex — état de la console en un écran : image, CPU, iGPU, GPU NVIDIA,
+# Chalex — état de la console en un écran : image, CPU, iGPU, GPU,
 # mitigations, undervolt, dernier bench. Lecture seule, en utilisateur.
 # Tout est détecté à chaque appel (rien de figé pour l'i7-7700) : après le
 # passage à l'i7-9700, le nombre de cœurs et l'iGPU changent tout seuls.
@@ -40,8 +40,20 @@ if command -v nvidia-smi >/dev/null \
   IFS=',' read -r nom pilote vram vbios <<< "$gpu"
   ligne "GPU NVIDIA" "$nom — pilote${pilote}"
   ligne "" "VRAM${vram}, VBIOS${vbios}"
-else
+elif command -v nvidia-smi >/dev/null; then
   ligne "GPU NVIDIA" "pilote non chargé (nvidia-smi sans réponse)"
+fi
+
+# --- GPU AMD (variante chalex-amd, fabricant 1002) ----------------------------
+# Version de Mesa affichée : 26.3+ corrompt l'image sur Polaris (RX 550),
+# voir build_files/42-gpu-amd-mesa.sh.
+amd=$(lspci -k -d 1002::0300 2>/dev/null || true)
+if [[ -n "$amd" ]]; then
+  nom=$(head -n1 <<< "$amd")
+  ligne "GPU AMD" "${nom#*: }"
+  pilote=$(sed -n 's/^[[:space:]]*Kernel driver in use: //p' <<< "$amd" | head -n1)
+  mesa=$(rpm -q --qf '%{VERSION}\n' mesa-vulkan-drivers 2>/dev/null | head -n1 || true)
+  ligne "" "pilote ${pilote:-non chargé}, Mesa ${mesa:-?}"
 fi
 
 # --- Mitigations : démarrage en cours et prochain démarrage ------------------

@@ -36,9 +36,11 @@ fi
 # Variables réservées aux tests rapides : ne pas les changer entre deux bench
 # à comparer. DUREE = durée de chaque passe stress-ng (s).
 DUREE=${CHALEX_BENCH_DUREE:-30}
-# Fabricant Vulkan visé : 0x10de = NVIDIA (le test sans carte NVIDIA utilise
-# le rendu logiciel llvmpipe, 0x10005).
-VENDEUR=${CHALEX_BENCH_VENDEUR:-0x10de}
+# Fabricant Vulkan visé : 0x10de = NVIDIA, 0x1002 = AMD (variante chalex-amd,
+# reconnue à l'absence de nvidia-smi). Forcer : CHALEX_BENCH_VENDEUR (le test
+# sans carte utilise le rendu logiciel llvmpipe, 0x10005).
+defaut=0x1002; command -v nvidia-smi > /dev/null && defaut=0x10de
+VENDEUR=${CHALEX_BENCH_VENDEUR:-$defaut}
 DOSSIER="${XDG_DATA_HOME:-$HOME/.local/share}/chalex/bench"
 mkdir -p "$DOSSIER"
 
@@ -105,7 +107,7 @@ if [[ "$PARTIE" != cpu ]]; then
       | awk -v v="$VENDEUR" '/Vendor ID:/ { id = $3 } /Device UUID:/ && id == v { print $3; exit }' || true)
   fi
   if [[ -z "$uuid" ]]; then
-    msg="pas de vkmark ou pas de carte Vulkan $VENDEUR (pilote NVIDIA chargé ?)"
+    msg="pas de vkmark ou pas de carte Vulkan $VENDEUR (pilote chargé ?)"
     [[ "$PARTIE" == gpu ]] && { echo "ERREUR : $msg" >&2; exit 1; }
     echo "GPU : partie sautée, $msg."
   else

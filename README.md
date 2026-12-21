@@ -31,6 +31,7 @@ commentant sa ligne dans `build_files/build.sh`.
 | RetroDECK au premier démarrage | `60-emulation.sh` | `docs/emulation.md` |
 | Wake-on-LAN + extinction depuis Home Assistant | (fichiers dans `system_files/`) | `docs/homeassistant.md` |
 | YouTube, Disney+, Plex… en Game Mode (rien dans l'image : `ujust get-media-app` de Bazzite) | — | `docs/tv.md` |
+| Streamer un PC de jeu vers la console, OPTIONNEL (rien dans l'image : Flatpak Moonlight) | — | `docs/streaming.md` |
 
 ## Ordre de mise en place (CPU, OS, GPU)
 

@@ -1,6 +1,6 @@
 # Tuto : optimiser la RX 550, et l'émulation dessus
 
-Pour la variante `chalex-amd` : Optiplex 7050, i7-7700, RX 550 low profile.
+Pour la variante `chalex-amd` : Optiplex 7050, i7-7700, RX 550 low profile **4 Go**.
 À faire **après** une installation qui marche (Game Mode et un jeu testés),
 une phase à la fois : sinon, en cas de souci, impossible de savoir d'où il vient.
 
@@ -33,8 +33,8 @@ Commandes : Konsole sur le bureau KDE, avec **ton compte normal** sauf « en roo
   ```bash
   cat /sys/class/drm/card*/device/mem_info_vram_total
   ```
-  La noter : avec 2 Go, rester en textures basses et en résolution d'origine
-  dans les émulateurs lourds.
+  Attendu : environ 4 Go. Si c'est 2 Go, rester en textures basses et en
+  résolution d'origine dans les émulateurs lourds.
 - [ ] **0.3** Bench de référence, Steam et jeux fermés :
   ```bash
   ujust chalex-bench gpu rx550-origine
@@ -144,7 +144,7 @@ d'origine de la console.
   - CPU : le niveau « modéré » cite l'i7-4790, le niveau « lourd »
     l'i7-8700K. L'i7-7700 est entre les deux.
   - GPU : le niveau « modéré » cite la RX 570 et 4 Go de VRAM. La RX 550 est
-    en dessous, d'où 1x à 2x.
+    en dessous en puissance (la VRAM suffit), d'où 1x à 2x.
 - Du plus léger au plus lourd pour la **carte** : baisser la résolution interne.
   Si ça rame encore à 1x, c'est le **CPU** : l'overclocking de la carte n'y fera rien.
 
@@ -153,14 +153,57 @@ d'origine de la console.
 - [ ] **4.1** Moteur graphique : **Vulkan** partout où il est proposé.
 - [ ] **4.2** Résolution du raccourci Steam sur **1920x1080** au plus (1.1).
 - [ ] **4.3** Saccades au premier passage d'une zone : compilation des shaders,
-  normal, ça disparaît ensuite. Dans Dolphin : *Ubershaders hybrides* ; dans
-  Cemu : compilation asynchrone.
+  normal, ça disparaît ensuite. Dolphin : voir plus bas. Cemu : compilation
+  asynchrone.
 - [ ] **4.4** Formats compressés, sans perte de vitesse notable : CHD (PS1,
   PS2, Dreamcast), RVZ (GameCube, Wii).
 - [ ] **4.5** Tester sur le bureau d'abord, puis en Game Mode : un bug présent
   seulement en Game Mode vient de l'affichage, pas de l'émulateur.
 - BIOS et jeux : à extraire de tes propres consoles et disques. Aucun n'est
   fourni par RetroDECK ni par Chalex.
+
+### PS2, GameCube, Wii : réglages précis
+
+Point de départ = réglages d'usine de RetroDECK, **[vérifiés]** dans son dépôt
+`RetroDECK/components` (version du 2026-10-03). Les émulateurs s'ouvrent depuis
+le Configurateur RetroDECK, sur le bureau. Ne changer qu'une chose à la fois.
+Les effets sur la vitesse sont **[à vérifier]** sur ta carte.
+
+**PS2 (PCSX2)** — il faut un BIOS de PS2 dans `~/retrodeck/bios/`.
+
+| Réglage | Usine | Pour la RX 550 |
+|---|---|---|
+| Renderer | automatique | **Vulkan** |
+| Internal Resolution | 1x | **2x (~720p)** ; 3x (~1080p) sur les jeux légers ; 1x si ça rame |
+| Blending Accuracy | Basic | laisser ; ne monter que pour un défaut d'image |
+| MTVU, Instant VU1 | activés | laisser |
+| EE Cycle Rate | normal | laisser ; le baisser aide le CPU mais peut casser des jeux |
+
+Qui limite ? *Settings → Graphics → OSD* affiche l'occupation du GPU et du CPU
+(EE, GS, VU). **GPU** proche de 100 % : baisser la résolution interne. **EE**
+ou **VU** proche de 100 % : c'est le processeur, la résolution n'y changera rien.
+
+**GameCube et Wii (Dolphin)** — aucun BIOS nécessaire.
+
+| Réglage | Usine | Pour la RX 550 |
+|---|---|---|
+| Backend | Vulkan | laisser |
+| Internal Resolution | 2x | laisser ; **3x** (~1080p) à essayer sur les jeux légers, 1x si ça rame |
+| Anti-Aliasing | aucun | laisser à *None* : très coûteux |
+| Shader Compilation | *Specialized* | si ça saccade : **Hybrid Ubershaders**, à annuler si la vitesse baisse (demande plus à la carte) |
+| Compile Shaders Before Starting | activé | laisser |
+| Widescreen Hack | **activé** | le couper si des objets disparaissent au bord ou si l'interface est étirée |
+| Enable Dual Core (speedhack) | coupé | l'activer seulement si le CPU limite ; peut faire planter des jeux |
+
+- **GameCube à la manette** : rien à régler, la manette 1 est déjà associée.
+- **Wii à la manette** : télécommande + Nunchuk émulés. A = bouton du bas,
+  B = droite, C = RB, Z = une gâchette, secouer = LB.
+  Le pointage suit la **souris** : dans Steam, régler le stick droit ou le
+  gyroscope de la manette en « souris » pour ce raccourci.
+- **Jeux Wii à mouvements** : une vraie Wiimote en Bluetooth est plus simple.
+  Dolphin → Controllers → *Real Wii Remote*, puis boutons 1 + 2 de la Wiimote.
+  Il faut aussi une barre infrarouge (alimentée sur piles ou USB) sous la TV.
+  Bluetooth : vérifier que l'Optiplex en a un, sinon une clé USB.
 
 ### Passer par RetroDECK, pas par des Flatpak séparés
 

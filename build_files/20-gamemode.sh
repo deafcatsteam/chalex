@@ -73,6 +73,20 @@ systemctl enable --global steamos-manager.service
 systemctl enable --global steamos-manager-session-cleanup.service
 systemctl enable chalex-autologin.service
 
+# bazzite-hardware-setup efface à CHAQUE démarrage zz-holo-autologin.conf sur
+# les images sans « deck » dans le nom (reste d'une bascule deck -> bureau).
+# Or steamos-manager y écrit le mode de démarrage choisi : sans ce correctif,
+# « ujust chalex-toggle-gamemode » (démarrer sur le bureau) est oublié au
+# redémarrage. On retire ce seul fichier de la liste, les autres restent.
+# Constaté le 2026-12-21 dans 45.20261117.1 et la branche main de Bazzite.
+# Si Bazzite change ce passage, le build échoue ici : relire le script.
+HWS=/usr/libexec/bazzite-hardware-setup
+grep -q 'zz-bazzite-autologin.conf \\$' "${HWS}"
+sed -i -e '\|/etc/sddm.conf.d/zz-holo-autologin.conf$|d' \
+    -e 's|\(zz-bazzite-autologin.conf\) \\$|\1|' "${HWS}"
+bash -n "${HWS}"
+if grep -q 'zz-holo-autologin.conf' "${HWS}"; then exit 1; fi
+
 # Garde-fous : échoue au build si un élément manque.
 test -x /usr/bin/gamescope-session-plus
 test -x /usr/bin/steamos-session-select

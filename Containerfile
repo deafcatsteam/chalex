@@ -5,7 +5,7 @@
 
 # Image de base, surchargeable au build (--build-arg BASE_IMAGE=...).
 # Défaut : la console HTMC Prime (GTX 970). La CI construit aussi la variante
-# chalex-amd sur ghcr.io/ublue-os/bazzite:stable pour l'Optiplex 7050
+# chalex-amd sur ghcr.io/ublue-os/bazzite (tag épinglé) pour l'Optiplex 7050
 # (i7-7700 + RX 550), voir .github/workflows/build.yml (matrice).
 # Global (avant le premier FROM) pour être lisible par le FROM plus bas.
 ARG BASE_IMAGE="ghcr.io/ublue-os/bazzite-nvidia:stable"
@@ -42,7 +42,7 @@ COPY system_files_gamemode /system_files_gamemode
 # Alternative GNOME : ghcr.io/ublue-os/bazzite-gnome-nvidia:stable
 #
 # Variante chalex-amd (OPTIONNELLE, machine temporaire) : BASE_IMAGE =
-# ghcr.io/ublue-os/bazzite:stable. Vérifié le 2026-12-19 dans build.py de
+# ghcr.io/ublue-os/bazzite, tag épinglé dans build.yml. Vérifié le 2026-12-19 dans build.py de
 # ublue-os/bazzite (commit 90e2611) : « bazzite » = Kinoite (KDE),
 # install_nvidia False, donc AMD/Intel via Mesa. build.sh détecte l'absence
 # du pilote NVIDIA et saute les étapes propres à NVIDIA.

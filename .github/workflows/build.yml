@@ -45,8 +45,14 @@ jobs:
         include:
           - image_suffix: ""
             base_image: "ghcr.io/ublue-os/bazzite-nvidia:stable"
+          # ÉPINGLÉE au 2026-11-17, pas :stable : les versions suivantes ont
+          # Mesa 26.3, qui corrompt l'affichage des jeux en Game Mode sur
+          # Polaris (détails : build_files/42-gpu-amd-mesa.sh).
+          # RISQUÉ à la longue : pas de correctifs de sécurité Bazzite tant
+          # que c'est épinglé. Remettre :stable quand
+          # https://github.com/ublue-os/bazzite/issues/6429 est corrigé.
           - image_suffix: "-amd"
-            base_image: "ghcr.io/ublue-os/bazzite:stable"
+            base_image: "ghcr.io/ublue-os/bazzite:stable-45.20261117.1"
 
     permissions:
       contents: read

@@ -33,6 +33,7 @@ fi
 /ctx/31-services.sh   # désactive les services inutiles (modem, impression...)
 /ctx/40-gpu-lact.sh   # GPU : LACT installé, éteint par défaut
 /ctx/41-gpu-bench.sh  # GPU : vkmark pour ujust chalex-bench (partie GPU)
+/ctx/42-gpu-amd-mesa.sh  # variante AMD : refuse Mesa 26.3+ (affichage corrompu sur Polaris)
 /ctx/50-cpu-undervolt.sh  # CPU : intel-undervolt installé, éteint (OPTIONNEL, RISQUÉ)
 /ctx/60-emulation.sh      # émulation : RetroDECK au premier démarrage
 /ctx/70-signature.sh      # n'accepter que des images Chalex signées (RISQUÉ, voir le script)

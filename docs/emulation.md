@@ -41,3 +41,8 @@ rm /var/lib/chalex/retrodeck-installe && systemctl start chalex-retrodeck.servic
 RPCS3 (PS3), xemu (Xbox) et Cemu (Wii U) sont gourmands. Avec une GTX 970 et
 un i7-7700, beaucoup de jeux tournent, mais pas tous à pleine vitesse. Les
 consoles jusqu'à la PS2 et la GameCube/Wii ne posent pas de souci de puissance.
+
+## RX 550 (variante `chalex-amd`)
+
+Consoles réalistes, réglages, et pourquoi éviter les émulateurs Flatpak
+séparés sur cette carte : `docs/tuto-rx-550.md`, phase 4.

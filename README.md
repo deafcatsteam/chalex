@@ -160,7 +160,8 @@ de `build.yml`), signée avec la même clé.
 Différences : pas de pilote NVIDIA (la RX 550 utilise Mesa). Les tutos GPU
 970 et i7-9700 ne s'appliquent pas, ni `ujust chalex-lact-profil` (NVIDIA
 seulement). `ujust chalex-bench` vise la carte AMD tout seul, sans relevé de
-température ni de fréquence.
+température ni de fréquence. Optimiser la carte et émulation :
+`docs/tuto-rx-550.md` (pas à pas).
 Pour arrêter de la construire : retirer sa ligne dans la matrice de `build.yml`.
 
 > **Signature** : l'image est signée avec cosign par GitHub Actions, et la

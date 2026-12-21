@@ -125,3 +125,6 @@ particulier : commenter chaque choix (pas seulement le « pourquoi » en une lig
   changement graphique, Mesa 26.2.7 -> 26.3.1 (gamescope identique) ; Mesa 26.3.0
   active les modifiers DRM sur GFX6-8. Déduction, non confirmée par Mesa.
   `42-gpu-amd-mesa.sh` fait échouer le build AMD si Mesa >= 26.3.
+- Mesa des Flatpak (freedesktop-sdk, lu le 2026-12-21) : branche 25.08 = 26.2.8
+  (RetroDECK, runtime KDE 6.11), 26.08 = 26.3.2 depuis le 2026-12-15. L'épinglage
+  de l'image n'y change rien. Tuto carte + émulation : `docs/tuto-rx-550.md`.

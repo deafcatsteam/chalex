@@ -22,7 +22,7 @@ printf '#!/bin/sh\n[ -e "%s/steam" ]\n' "$TMP" > "$TMP/bin/pgrep"
 chmod +x "$TMP"/bin/*
 touch "$TMP/installes" "$TMP/ajouts"
 
-lancer() { PATH="$TMP/bin:$PATH" HOME="$TMP/home" CHALEX_TEST=1 CHALEX_PAUSE=0 CHALEX_MODELE="$MODELE" bash "$SCRIPT" > "$TMP/sortie" 2>&1; }
+lancer() { PATH="$TMP/bin:$PATH" HOME="$TMP/home" CHALEX_TEST=1 CHALEX_PAUSE=0 CHALEX_MODELE="$MODELE" CHALEX_JAQUETTES=true bash "$SCRIPT" > "$TMP/sortie" 2>&1; }
 echec() { echo "ÉCHEC : $*"; cat "$TMP/sortie"; exit 1; }
 D="$TMP/home/.local/share/chalex/tuiles"
 

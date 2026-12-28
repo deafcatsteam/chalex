@@ -89,6 +89,10 @@ else
   echo "Jellyfin : ouvre-le une fois, puis relance cette commande pour la manette."
 fi
 
+# Jaquettes : après les tuiles, car leur nom dépend de l'identifiant donné par
+# Steam. Un échec ici n'empêche pas les tuiles de marcher.
+"${CHALEX_JAQUETTES:-/usr/libexec/chalex-jaquettes}" || echo "Jaquettes : échec, sans effet sur les tuiles."
+
 echo
 echo "Les tuiles sont dans Steam : Bibliothèque, Non-Steam."
 echo "(S'il en manque une : efface son lanceur dans $DOSSIER et relance.)"

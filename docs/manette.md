@@ -22,6 +22,11 @@ depuis la bibliothèque Steam. **[à tester]** sur la machine.
 
 Netflix, Disney+... : `ujust get-media-app`, avec ses risques (`docs/tv.md`).
 
+Les tuiles ont une jaquette, dessinée par `chalex-jaquettes` à partir de
+l'icône de chaque application. Elle s'affiche après un redémarrage de Steam
+(repasser en Game Mode suffit). Pour une autre image : sur la tuile, *Gérer* →
+*Définir une illustration personnalisée* ; Chalex ne l'écrase pas.
+
 ## Au quotidien
 
 | Besoin | À la manette |

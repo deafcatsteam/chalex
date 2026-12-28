@@ -1,0 +1,149 @@
+#!/usr/bin/python3
+"""Chalex — jaquettes Steam pour les tuiles ajoutées par chalex-tuiles.
+
+OPTIONNEL, appelé à la fin de chalex-tuiles. Steam n'affiche que le nom d'un
+jeu non-Steam tant qu'il n'a pas d'images dans userdata/<compte>/config/grid,
+nommées d'après l'identifiant (appid) du raccourci, lu dans shortcuts.vdf.
+Ce dernier n'est JAMAIS modifié : il contient tous les jeux non-Steam.
+
+Les images sont dessinées ici à partir de l'icône de chaque application (déjà
+installée par Flatpak) : aucun téléchargement, aucun logo tiers dans le dépôt.
+Une image déjà présente n'est pas remplacée, pour garder un choix personnel.
+"""
+import struct
+import subprocess
+import sys
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+
+TUILES = {
+    "Jellyfin": "org.jellyfin.JellyfinDesktop",
+    "Moonlight": "com.moonlight_stream.Moonlight",
+    "YouTube": "rocks.shy.VacuumTube",
+    "RetroDECK": "net.retrodeck.retrodeck",
+}
+ICONES = Path("/var/lib/flatpak/exports/share/icons/hicolor")
+POLICE = "/usr/share/fonts/google-noto/NotoSans-Bold.ttf"
+FOND = (38, 29, 22)  # brun Chalex (BackgroundNormal de Chalex.colors)
+TEXTE = (237, 227, 210)  # crème Chalex (ForegroundNormal)
+
+
+def lire_vdf(data, pos=0):
+    """VDF binaire de Steam : 0 = dictionnaire, 1 = texte, 2 = entier, 8 = fin."""
+    res = {}
+    while data[pos] != 8:
+        genre = data[pos]
+        fin = data.index(0, pos + 1)
+        cle = data[pos + 1:fin].decode("utf-8", "replace").lower()
+        pos = fin + 1
+        if genre == 0:
+            res[cle], pos = lire_vdf(data, pos)
+        elif genre == 1:
+            fin = data.index(0, pos)
+            res[cle] = data[pos:fin].decode("utf-8", "replace")
+            pos = fin + 1
+        elif genre == 2:
+            res[cle] = struct.unpack_from("<I", data, pos)[0]
+            pos += 4
+        else:
+            raise ValueError(f"type VDF inconnu : {genre}")
+    return res, pos + 1
+
+
+def icone(app):
+    """Icône en 800 px : SVG si possible, sinon le plus grand PNG."""
+    svg = ICONES / "scalable/apps" / f"{app}.svg"
+    pngs = sorted(ICONES.glob(f"*x*/apps/{app}.png"), key=lambda p: p.stat().st_size)
+    if svg.exists():
+        source = ["-size", "800x800", str(svg)]
+    elif pngs:
+        source = [str(pngs[-1])]
+    else:
+        return None
+    png = subprocess.run(
+        ["magick", "-background", "none", *source, "-resize", "800x800", "PNG32:-"],
+        check=True, capture_output=True).stdout
+    img = Image.open(BytesIO(png)).convert("RGBA")
+    return img.crop(img.getbbox())
+
+
+def ajuster(img, cote):
+    img = img.copy()
+    img.thumbnail((cote, cote), Image.Resampling.LANCZOS)
+    return img
+
+
+def fond(img, taille):
+    """Halo flou aux couleurs de l'icône sur le brun Chalex, assombri pour que
+    le nom reste lisible même avec une icône blanche."""
+    large, haut = taille
+    toile = Image.new("RGBA", taille, (*FOND, 255))
+    halo = img.resize((int(large * 1.3), int(haut * 1.3)))
+    alpha = halo.getchannel("A").point(lambda a: a * 7 // 10)
+    halo = ImageEnhance.Color(halo).enhance(1.6)
+    halo = ImageEnhance.Brightness(halo).enhance(.45)
+    halo.putalpha(alpha)
+    calque = Image.new("RGBA", taille, (*FOND, 0))
+    calque.paste(halo, (-int(large * .15), -int(haut * .15)))
+    toile.alpha_composite(calque.filter(ImageFilter.GaussianBlur(max(taille) // 9)))
+    return toile
+
+
+def poser(toile, img, centre):
+    toile.alpha_composite(img, (centre[0] - img.width // 2, centre[1] - img.height // 2))
+
+
+def images(nom, img):
+    """Les quatre formats de Steam : portrait, paysage, bannière, logo."""
+    def ecrire(toile, centre, corps, ancre="mm"):
+        ImageDraw.Draw(toile).text(centre, nom, TEXTE, ImageFont.truetype(POLICE, corps), ancre)
+
+    portrait = fond(img, (600, 900))
+    poser(portrait, ajuster(img, 360), (300, 380))
+    ecrire(portrait, (300, 720), 84)
+
+    paysage = fond(img, (920, 430))
+    poser(paysage, ajuster(img, 250), (210, 215))
+    ecrire(paysage, (380, 215), 84, "lm")
+
+    logo = Image.new("RGBA", (900, 260), (0, 0, 0, 0))
+    poser(logo, ajuster(img, 240), (130, 130))
+    ecrire(logo, (290, 130), 100, "lm")
+
+    return {"p": portrait, "": paysage, "_hero": fond(img, (1920, 620)), "_logo": logo}
+
+
+def main():
+    trouves = set()
+    comptes = (Path.home() / ".local/share/Steam/userdata").glob("*/config/shortcuts.vdf")
+    for vdf in comptes:
+        try:
+            raccourcis = lire_vdf(vdf.read_bytes())[0].get("shortcuts", {})
+        except (ValueError, IndexError, struct.error) as err:
+            print(f"Jaquettes : {vdf} illisible ({err}), ignoré.")
+            continue
+        grille = vdf.parent / "grid"
+        for jeu in raccourcis.values():
+            nom, appid = jeu.get("appname"), jeu.get("appid")
+            if nom not in TUILES or not appid:
+                continue
+            img = icone(TUILES[nom])
+            if img is None:
+                print(f"{nom} : icône introuvable, pas de jaquette.")
+                continue
+            trouves.add(nom)
+            grille.mkdir(exist_ok=True)
+            for suffixe, image in images(nom, img).items():
+                if not any(grille.glob(f"{appid}{suffixe}.*")):
+                    image.convert("RGBA").save(grille / f"{appid}{suffixe}.png")
+    for nom in TUILES:
+        print(f"{nom} : " + ("jaquette prête." if nom in trouves else
+                             "pas encore de jaquette, relance plus tard."))
+    print("Les jaquettes s'affichent après un redémarrage de Steam.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

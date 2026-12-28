@@ -21,14 +21,16 @@ if ! pgrep -x steam >/dev/null; then
   exit 1
 fi
 
-# Un lanceur par tuile : Steam prend le nom du fichier comme nom de tuile.
+# Un lanceur .desktop par tuile (nom et icône repris par Steam). Pas un script :
+# steamos-add-to-steam le refuse (type « text/x-shellscript », constaté dans
+# l'image le 2026-12-28) tout en renvoyant un code de succès.
 DOSSIER="$HOME/.local/share/chalex/tuiles"
 mkdir -p "$DOSSIER"
 rc=0
 
 # tuile <nom> <id Flatpak> [options de l'application]
 tuile() {
-  local nom=$1 id=$2 lanceur="$DOSSIER/$1"
+  local nom=$1 id=$2 lanceur="$DOSSIER/$1.desktop"
   shift 2
   # Lanceur présent = tuile déjà demandée : ne pas créer de doublon.
   if [[ -e "$lanceur" ]]; then
@@ -49,10 +51,11 @@ tuile() {
       return
     fi
   fi
-  printf '#!/usr/bin/bash\nexec flatpak run %s\n' "$id${*:+ $*}" > "$lanceur"
+  printf '[Desktop Entry]\nType=Application\nName=%s\nExec=flatpak run %s\nIcon=%s\n' \
+    "$nom" "$id${*:+ $*}" "$id" > "$lanceur"
   chmod +x "$lanceur"
   if steamos-add-to-steam "$lanceur"; then
-    echo "$nom : ajouté à Steam."
+    echo "$nom : demandé à Steam."
     # Steam traite les demandes une par une, sans accusé de réception.
     sleep "${CHALEX_PAUSE:-3}"
   else

@@ -16,7 +16,7 @@ case \$1 in
 esac
 EOS
 # shellcheck disable=SC2016  # $1 est pour le faux script
-printf '#!/bin/sh\n[ ! -e "%s/panne" ] && basename "$1" >> "%s/ajouts"\n' "$TMP" "$TMP" > "$TMP/bin/steamos-add-to-steam"
+printf '#!/bin/sh\n[ ! -e "%s/panne" ] && basename "$1" .desktop >> "%s/ajouts"\n' "$TMP" "$TMP" > "$TMP/bin/steamos-add-to-steam"
 printf '#!/bin/sh\n[ -e "%s/steam" ]\n' "$TMP" > "$TMP/bin/pgrep"
 chmod +x "$TMP"/bin/*
 touch "$TMP/installes" "$TMP/ajouts"
@@ -40,7 +40,7 @@ rm "$TMP/panne"
 if lancer; then echec "RetroDECK absent non signalé"; fi
 [[ "$(paste -sd' ' "$TMP/ajouts")" == "Jellyfin Moonlight YouTube" ]] || echec "mauvaises tuiles"
 if grep -q retrodeck "$TMP/installes"; then echec "RetroDECK installé en double"; fi
-grep -qx 'exec flatpak run org.jellyfin.JellyfinDesktop --tv --fullscreen' "$D/Jellyfin" || echec "options Jellyfin"
+grep -qx 'Exec=flatpak run org.jellyfin.JellyfinDesktop --tv --fullscreen' "$D/Jellyfin.desktop" || echec "options Jellyfin"
 
 # 4. RetroDECK arrivé : lui seul est ajouté ; relancer n'ajoute plus rien.
 echo net.retrodeck.retrodeck >> "$TMP/installes"

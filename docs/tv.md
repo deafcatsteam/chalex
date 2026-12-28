@@ -24,6 +24,13 @@ documenter. Choix délibéré : pas de doublon à maintenir.
 3. Revenir au Game Mode : chaque service est une tuile de la bibliothèque
    Steam (section « Non-Steam »), lançable à la manette.
 
+**Si la tuile n'apparaît pas** : dans l'image du 2026-12-28, l'outil d'ajout
+à Steam refuse les lanceurs de cette recette (« Unsupported file type ») alors
+qu'elle annonce un succès. Constaté en conteneur, à confirmer sur la machine.
+Pour Jellyfin et YouTube, utiliser `ujust chalex-tuiles` (`docs/manette.md`).
+Pour les autres : Steam → *Ajouter un jeu non-Steam* → *Parcourir* →
+`~/Applications/streaming_scripts/`.
+
 ## Ce qu'installe chaque choix
 
 | Service | Paquet installé par Bazzite | Remarque |

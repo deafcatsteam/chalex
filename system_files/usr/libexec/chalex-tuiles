@@ -1,0 +1,75 @@
+#!/usr/bin/bash
+# Chalex — met Jellyfin, Moonlight, YouTube et RetroDECK en tuiles dans la
+# bibliothèque Steam, pour tout lancer à la manette depuis le Game Mode.
+# À lancer UNE fois sur le bureau KDE, Steam ouvert, en utilisateur normal
+# (la bibliothèque Steam appartient à l'utilisateur, pas à root).
+#
+# OPTIONNEL : rien ne se passe tant que la recette n'est pas lancée.
+# Pourquoi pas seulement `ujust get-media-app` (Bazzite) : il ne propose ni
+# Moonlight ni RetroDECK, télécharge un AppImage non vérifié même pour
+# Jellyfin seul, et lance Jellyfin en mode bureau. Ici, Flathub uniquement.
+# Netflix, Disney+... restent dans get-media-app (docs/tv.md).
+set -euo pipefail
+
+if [[ $EUID -eq 0 && -z "${CHALEX_TEST:-}" ]]; then
+  echo "À lancer avec ton compte normal, pas en root."
+  exit 1
+fi
+# Steam fermé ou pas connecté : la demande d'ajout serait perdue sans erreur.
+if ! pgrep -x steam >/dev/null; then
+  echo "Ouvre Steam sur le bureau, connecte-toi, puis relance cette commande."
+  exit 1
+fi
+
+# Un lanceur par tuile : Steam prend le nom du fichier comme nom de tuile.
+DOSSIER="$HOME/.local/share/chalex/tuiles"
+mkdir -p "$DOSSIER"
+rc=0
+
+# tuile <nom> <id Flatpak> [options de l'application]
+tuile() {
+  local nom=$1 id=$2 lanceur="$DOSSIER/$1"
+  shift 2
+  # Lanceur présent = tuile déjà demandée : ne pas créer de doublon.
+  if [[ -e "$lanceur" ]]; then
+    echo "$nom : déjà fait."
+    return
+  fi
+  if ! flatpak info "$id" >/dev/null 2>&1; then
+    # RetroDECK appartient à chalex-retrodeck.service : ne pas lancer une
+    # deuxième installation de plusieurs Go en parallèle.
+    if [[ "$id" == net.retrodeck.retrodeck ]]; then
+      echo "$nom : encore en installation (systemctl status chalex-retrodeck). Relance plus tard."
+      rc=1
+      return
+    fi
+    if ! flatpak install --system -y flathub "$id"; then
+      echo "$nom : installation échouée, relance la commande."
+      rc=1
+      return
+    fi
+  fi
+  printf '#!/usr/bin/bash\nexec flatpak run %s\n' "$id${*:+ $*}" > "$lanceur"
+  chmod +x "$lanceur"
+  if steamos-add-to-steam "$lanceur"; then
+    echo "$nom : ajouté à Steam."
+    # Steam traite les demandes une par une, sans accusé de réception.
+    sleep "${CHALEX_PAUSE:-3}"
+  else
+    rm -f "$lanceur" # pour pouvoir réessayer
+    echo "$nom : ajout à Steam échoué."
+    rc=1
+  fi
+}
+
+# --tv --fullscreen : interface TV (options lues dans src/main.cpp de
+# jellyfin-desktop le 2026-12-28).
+tuile Jellyfin org.jellyfin.JellyfinDesktop --tv --fullscreen
+tuile Moonlight com.moonlight_stream.Moonlight
+tuile YouTube rocks.shy.VacuumTube
+tuile RetroDECK net.retrodeck.retrodeck
+
+echo
+echo "Vérifie dans Steam (Bibliothèque, Non-Steam). Tuile absente ou supprimée :"
+echo "efface son lanceur dans $DOSSIER, puis relance."
+exit "$rc"

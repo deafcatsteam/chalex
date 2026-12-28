@@ -84,3 +84,7 @@ chalex-undervolt ACTION="statut":
 # Profil LACT de la GTX 970 (defaut | phase2-oc | phase2-undervolt | statut), active lactd. RISQUÉ. En root.
 chalex-lact-profil PROFIL="statut":
     /usr/libexec/chalex-lact-profil "{{ PROFIL }}"
+
+# Tuiles Steam pour le Game Mode : Jellyfin, Moonlight, YouTube, RetroDECK. Une fois, sur le bureau, Steam ouvert. En utilisateur.
+chalex-tuiles:
+    /usr/libexec/chalex-tuiles

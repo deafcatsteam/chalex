@@ -4,6 +4,7 @@
 set -euo pipefail
 
 SCRIPT="$(cd "$(dirname "$0")/.." && pwd)/system_files/usr/libexec/chalex-tuiles"
+MODELE="$(dirname "$SCRIPT")/../share/chalex/jellyfin-manette.json"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin" "$TMP/home"
@@ -21,7 +22,7 @@ printf '#!/bin/sh\n[ -e "%s/steam" ]\n' "$TMP" > "$TMP/bin/pgrep"
 chmod +x "$TMP"/bin/*
 touch "$TMP/installes" "$TMP/ajouts"
 
-lancer() { PATH="$TMP/bin:$PATH" HOME="$TMP/home" CHALEX_TEST=1 CHALEX_PAUSE=0 bash "$SCRIPT" > "$TMP/sortie" 2>&1; }
+lancer() { PATH="$TMP/bin:$PATH" HOME="$TMP/home" CHALEX_TEST=1 CHALEX_PAUSE=0 CHALEX_MODELE="$MODELE" bash "$SCRIPT" > "$TMP/sortie" 2>&1; }
 echec() { echo "ÉCHEC : $*"; cat "$TMP/sortie"; exit 1; }
 D="$TMP/home/.local/share/chalex/tuiles"
 
@@ -47,5 +48,19 @@ echo net.retrodeck.retrodeck >> "$TMP/installes"
 lancer || echec "deuxième passage"
 lancer || echec "troisième passage"
 [[ "$(paste -sd' ' "$TMP/ajouts")" == "Jellyfin Moonlight YouTube RetroDECK" ]] || echec "doublon"
+
+# 5. Modèle de manette Jellyfin : copié dès que le profil existe, JSON valide
+# une fois les commentaires retirés, et noms de manettes bien triés.
+P="$TMP/home/.var/app/org.jellyfin.JellyfinDesktop/data/jellyfin-desktop/profiles/abc"
+mkdir -p "$P"
+lancer || echec "passage manette"
+cmp -s "$MODELE" "$P/inputmaps/chalex-manette.json" || echec "modèle non copié"
+motif=$(grep -vE '^[[:space:]]*//' "$MODELE" | jq -er .idmatcher) || echec "JSON invalide"
+for nom in "Microsoft X-Box 360 pad 0" "Steam Virtual Gamepad" "Xbox Series X Controller" "Wireless Controller"; do
+  grep -qP "$motif" <<< "$nom" || echec "manette ignorée : $nom"
+done
+for nom in Keyboard "CEC" "Xbox One S Controller" "Xbox 360 Controller" "PS4 Controller"; do
+  if grep -qP "$motif" <<< "$nom"; then echec "double appui : $nom"; fi
+done
 
 echo "chalex-tuiles : OK"

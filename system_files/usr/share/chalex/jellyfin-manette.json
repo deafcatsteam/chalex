@@ -1,0 +1,46 @@
+// Chalex — modèle de manette pour Jellyfin Desktop, copié par chalex-tuiles
+// dans le dossier « inputmaps » de l'application (prévu pour ça, lu dans
+// src/input/InputMapping.cpp, v2.1.0-pre2). Les commentaires doivent être
+// seuls sur leur ligne : Jellyfin retire ces lignes avant de lire le JSON.
+//
+// Pourquoi : Jellyfin choisit le modèle d'après le NOM de la manette. Ceux
+// fournis ne connaissent que « Xbox One », « PS4 Controller » et « 360...
+// Controller » ; la manette virtuelle de Steam (« Microsoft X-Box 360 pad »)
+// n'y est pas, donc aucun bouton ne répond en Game Mode.
+// idmatcher : tout SAUF ce que Jellyfin gère déjà, sinon chaque appui
+// compterait double.
+{
+  "name": "Chalex manette",
+  "idmatcher": "^(?!Keyboard|CEC|LIR|roku|Wiimote|Apple|XInput|XBOX360|.*Xbox One|.*PS4 Controller|.*360.*Controller|Microsoft.*joystick driver).+",
+  "mapping": {
+    // A / croix
+    "KEY_BUTTON_0": "enter",
+    // B / rond : retour, appui long = accueil
+    "KEY_BUTTON_1": {
+      "short": "back",
+      "long": "home"
+    },
+    // X et Y : piste audio, sous-titres
+    "KEY_BUTTON_2": "cycle_audio",
+    "KEY_BUTTON_3": "cycle_subtitles",
+    // LB et RB : reculer, avancer
+    "KEY_BUTTON_4": "seek_backward",
+    "KEY_BUTTON_5": "seek_forward",
+    // Start : lecture / pause
+    "KEY_BUTTON_7": "play_pause",
+    // Croix directionnelle (deux formes selon le pilote)
+    "KEY_HAT_UP": "up",
+    "KEY_HAT_DOWN": "down",
+    "KEY_HAT_LEFT": "left",
+    "KEY_HAT_RIGHT": "right",
+    "KEY_BUTTON_11": "up",
+    "KEY_BUTTON_12": "down",
+    "KEY_BUTTON_13": "left",
+    "KEY_BUTTON_14": "right",
+    // Stick gauche
+    "KEY_AXIS_0_UP": "left",
+    "KEY_AXIS_0_DOWN": "right",
+    "KEY_AXIS_1_UP": "up",
+    "KEY_AXIS_1_DOWN": "down"
+  }
+}

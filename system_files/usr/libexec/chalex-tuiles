@@ -72,7 +72,24 @@ tuile Moonlight com.moonlight_stream.Moonlight
 tuile YouTube rocks.shy.VacuumTube
 tuile RetroDECK net.retrodeck.retrodeck
 
+# Manette dans Jellyfin : voir les explications dans le modèle lui-même. Le
+# profil n'existe qu'après une première ouverture de Jellyfin. Refait à chaque
+# passage, pour suivre les mises à jour du modèle.
+MODELE="${CHALEX_MODELE:-/usr/share/chalex/jellyfin-manette.json}"
+pret=0
+for profil in "$HOME"/.var/app/org.jellyfin.JellyfinDesktop/data/jellyfin-desktop/profiles/*/; do
+  [[ -d "$profil" ]] || continue
+  mkdir -p "$profil/inputmaps"
+  cp "$MODELE" "$profil/inputmaps/chalex-manette.json"
+  pret=1
+done
+if ((pret)); then
+  echo "Jellyfin : manette configurée (relance Jellyfin s'il est ouvert)."
+else
+  echo "Jellyfin : ouvre-le une fois, puis relance cette commande pour la manette."
+fi
+
 echo
-echo "Vérifie dans Steam (Bibliothèque, Non-Steam). Tuile absente ou supprimée :"
-echo "efface son lanceur dans $DOSSIER, puis relance."
+echo "Les tuiles sont dans Steam : Bibliothèque, Non-Steam."
+echo "(S'il en manque une : efface son lanceur dans $DOSSIER et relance.)"
 exit "$rc"

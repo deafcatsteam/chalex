@@ -13,7 +13,8 @@ depuis la bibliothèque Steam. **[à tester]** sur la machine.
    Installe (Flathub) et ajoute à Steam : **Jellyfin** (interface TV),
    **Moonlight**, **YouTube** (VacuumTube) et **RetroDECK**. Si RetroDECK
    s'installe encore, relancer plus tard : pas de doublon.
-3. Ouvrir chaque application une fois sur le bureau, pour ce qui se tape :
+3. Ouvrir chaque application une fois sur le bureau (puis relancer
+   `ujust chalex-tuiles` pour la manette de Jellyfin), pour ce qui se tape :
    adresse du serveur Jellyfin et compte, code PIN de Moonlight
    (`docs/streaming.md`), assistant RetroDECK (`docs/emulation.md`).
 4. Appairer la manette : bouton Steam → Paramètres → Bluetooth.
@@ -34,6 +35,12 @@ Netflix, Disney+... : `ujust get-media-app`, avec ses risques (`docs/tv.md`).
 
 Les raccourcis Guide + A et Guide + X viennent de connaissances générales sur
 Steam, **[à tester]** avec ta manette.
+
+**Manette dans Jellyfin :** Jellyfin ne connaît pas la manette virtuelle de
+Steam. `ujust chalex-tuiles` lui ajoute un modèle, à condition que Jellyfin ait
+déjà été ouvert une fois : sinon, l'ouvrir puis relancer la commande.
+A = valider, B = retour (appui long : accueil), LB / RB = reculer / avancer,
+Start = lecture / pause, X = piste audio, Y = sous-titres. **[à tester]**
 
 **Une tuile ne réagit pas à la manette :** sur la tuile, icône manette →
 modèle *Gamepad* ; pour une application de bureau, modèle *Souris et clavier*.

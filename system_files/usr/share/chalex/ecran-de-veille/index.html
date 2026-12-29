@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!--
+  Chalex, écran de veille pour le Game Mode : bois, feuilles qui dérivent,
+  heure et date. Copié par `ujust chalex-ecran-veille` dans le dossier des
+  écrans de veille de Steam, qui charge un index.html par dossier.
+  Tout est dans ce fichier : aucun accès réseau.
+  Palette : docs/branding.md.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Chalex</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1410; cursor: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Le bloc se déplace lentement (voir horloge()) : pas de marquage d'écran OLED. */
+  #horloge {
+    position: absolute; left: 50%; top: 50%; text-align: center; white-space: nowrap;
+    color: #ede3d2; font-family: "Noto Sans", sans-serif; text-shadow: 0 .3vh 2.5vh #000a;
+  }
+  #heure { font-size: 22vh; font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; }
+  #date { font-size: 3.6vh; margin-top: 2.4vh; color: #a9c2a2; }
+</style>
+</head>
+<body>
+<canvas id="toile"></canvas>
+<div id="horloge"><div id="heure"></div><div id="date"></div></div>
+<script>
+"use strict";
+const toile = document.getElementById("toile"), ctx = toile.getContext("2d");
+const bloc = document.getElementById("horloge");
+const VERTS = ["47,74,58", "79,122,87", "127,163,122"];
+const hasard = (a, b) => a + Math.random() * (b - a);
+let L, H, veines = [], feuilles = [], fond;
+
+function taille() {
+  // shortcut: rendu en 1080 lignes au plus, étiré ensuite. Suffisant pour des
+  // formes douces, et la RX 550 n'a pas à remplir du 4K en veille.
+  H = Math.min(innerHeight, 1080);
+  L = Math.round(H * innerWidth / innerHeight);
+  toile.width = L; toile.height = H;
+  fond = ctx.createRadialGradient(L / 2, H / 2, 0, L / 2, H / 2, L * .65);
+  fond.addColorStop(0, "#35261c"); fond.addColorStop(1, "#15100c");
+  veines = Array.from({ length: 34 }, (_, i) => ({
+    y: (i + Math.random()) * H / 34, a: hasard(3, 9), k: hasard(.004, .008),
+    p: hasard(0, 6), v: hasard(.05, .15), o: hasard(.12, .4), e: hasard(1, 2.6),
+  }));
+}
+function feuille(partout) {
+  const z = Math.random();              // profondeur : grande = proche, rapide
+  const t = H * (.05 + z * z * .3);
+  return { x: hasard(-.1, 1) * L, y: partout ? hasard(-.1, 1.1) * H : -t, z, t,
+    r: hasard(0, 6.3), vr: hasard(-.12, .12), vy: H * (.012 + z * .03),
+    bal: hasard(.2, .5), p: hasard(0, 6), pli: hasard(0, 6), c: VERTS[Math.random() * 3 | 0] };
+}
+function dessine(f, s) {
+  ctx.save();
+  ctx.translate(f.x + Math.sin(s * f.bal + f.p) * f.t * .5, f.y);
+  ctx.rotate(f.r + Math.sin(s * f.bal + f.p) * .35);
+  // Largeur qui varie : la feuille semble se retourner en tombant.
+  ctx.scale(1, .55 + .45 * Math.sin(s * .4 + f.pli));
+  ctx.beginPath();
+  ctx.moveTo(-f.t / 2, 0);
+  ctx.quadraticCurveTo(0, -f.t * .55, f.t / 2, 0);
+  ctx.quadraticCurveTo(0, f.t * .55, -f.t / 2, 0);
+  ctx.fillStyle = `rgba(${f.c},${.55 - f.z * .3})`;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-f.t / 2, 0); ctx.lineTo(f.t * .42, 0);
+  ctx.strokeStyle = "rgba(20,30,22,.35)"; ctx.lineWidth = Math.max(1, f.t * .012);
+  ctx.stroke();
+  ctx.restore();
+}
+let avant = 0;
+function image(ms) {
+  requestAnimationFrame(image);
+  if (ms - avant < 32) return;          // 30 images/s : la carte reste au calme
+  const dt = Math.min((ms - avant) / 1000, .1), s = ms / 1000;
+  avant = ms;
+  ctx.fillStyle = fond; ctx.fillRect(0, 0, L, H);
+  for (const v of veines) {
+    ctx.beginPath();
+    for (let x = 0; x <= L + 24; x += 24)
+      ctx.lineTo(x, v.y + Math.sin(x * v.k + v.p + s * v.v) * v.a + Math.sin(x * v.k * 2.7 + v.p) * v.a * .4);
+    ctx.strokeStyle = `rgba(120,82,54,${v.o})`; ctx.lineWidth = v.e; ctx.stroke();
+  }
+  feuilles.forEach((f, i) => {
+    f.y += f.vy * dt; f.x += f.vy * .35 * dt; f.r += f.vr * dt;
+    dessine(f, s);
+    if (f.y - f.t > H) feuilles[i] = feuille(false);
+  });
+  feuilles.sort((a, b) => a.z - b.z);
+  // Dérive lente de l'heure, sur un tour de quelques minutes.
+  bloc.style.transform = `translate(-50%,-50%) translate(${Math.sin(s / 47) * 22}vw,${Math.sin(s / 31) * 22}vh)`;
+}
+function horloge() {
+  const d = new Date();
+  document.getElementById("heure").textContent =
+    d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("date").textContent =
+    d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+}
+addEventListener("resize", taille);
+taille(); horloge(); setInterval(horloge, 1000);
+feuilles = Array.from({ length: 22 }, () => feuille(true));
+requestAnimationFrame(image);
+</script>
+</body>
+</html>

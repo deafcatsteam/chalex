@@ -88,3 +88,20 @@ chalex-lact-profil PROFIL="statut":
 # Tuiles Steam pour le Game Mode : Jellyfin, Moonlight, YouTube, RetroDECK. Une fois, sur le bureau, Steam ouvert. En utilisateur.
 chalex-tuiles:
     /usr/libexec/chalex-tuiles
+
+# Écran de veille Chalex pour le Game Mode (à choisir ensuite dans Steam). En utilisateur.
+chalex-ecran-veille:
+    #!/usr/bin/bash
+    set -euo pipefail
+    # Dossier lu par Steam, un sous-dossier par écran de veille (mécanisme non
+    # documenté par Valve, constaté dans plusieurs projets le 2026-12-29).
+    STEAM="$HOME/.steam/root"
+    if [[ $EUID -eq 0 || ! -d "$STEAM" ]]; then
+        echo "À lancer avec ton compte normal, après avoir ouvert Steam une fois."
+        exit 1
+    fi
+    DEST="$STEAM/config/uioverrides/screensavers/chalex"
+    mkdir -p "$DEST"
+    cp /usr/share/chalex/ecran-de-veille/index.html "$DEST/"
+    echo "Copié. Repasse en Game Mode, puis Paramètres > Personnalisation > Écran de veille > chalex."
+    echo "Pour le retirer : rm -r $DEST"

@@ -54,3 +54,13 @@ modèle *Gamepad* ; pour une application de bureau, modèle *Souris et clavier*.
 
 La retirer dans Steam, puis effacer son lanceur dans
 `~/.local/share/chalex/tuiles/`. Relancer `ujust chalex-tuiles` pour la refaire.
+
+## Écran de veille
+
+```bash
+ujust chalex-ecran-veille
+```
+
+Puis, en Game Mode : *Paramètres → Personnalisation → Écran de veille → chalex*
+(noms des menus **[à vérifier]** en français). Feuilles, bois et heure, sans accès
+réseau. Demande un client Steam d'octobre 2026 ou plus récent.

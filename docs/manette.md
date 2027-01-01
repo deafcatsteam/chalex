@@ -45,7 +45,9 @@ Steam, **[à tester]** avec ta manette.
 Steam. `ujust chalex-tuiles` lui ajoute un modèle, à condition que Jellyfin ait
 déjà été ouvert une fois : sinon, l'ouvrir puis relancer la commande.
 A = valider, B = retour (appui long : accueil), LB / RB = reculer / avancer,
-Start = lecture / pause, X = piste audio, Y = sous-titres. **[à tester]**
+Start = lecture / pause, X = piste audio, Y = sous-titres.
+**[vérifié]** sur l'Optiplex le 2027-01-01 : la manette répond dans Jellyfin (les
+boutons n'ont pas été testés un par un).
 
 **Une tuile ne réagit pas à la manette :** sur la tuile, icône manette →
 modèle *Gamepad* ; pour une application de bureau, modèle *Souris et clavier*.
